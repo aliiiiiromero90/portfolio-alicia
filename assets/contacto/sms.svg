@@ -1,0 +1,9 @@
+<svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- El original dibujaba el sobre con cuatro triangulos negros y los
+     pliegues como huecos entre ellos: al pasar el circulo a rosa, esa
+     zona quedaba como un bloque negro macizo. Aqui el sobre va como
+     linea negra sobre el circuloen rosa, que es lo que se pedia. -->
+<circle cx="23" cy="23" r="19" fill="#FF8FD6"/>
+<rect x="12.6" y="15.2" width="20.8" height="15.6" rx="1.8" fill="none" stroke="black" stroke-width="2"/>
+<path d="M13.6 16.6 23 23.9 32.4 16.6" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

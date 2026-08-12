@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alicia Romero Flores — Diseño Gráfico &amp; UX/UI</title>
+<meta name="description" content="Portfolio de Alicia Romero Flores. Diseñadora gráfica y UX/UI. Ilustración, fotografía, vídeo e inteligencia artificial al servicio de la creatividad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  /* Va aquí, en el <head>, y no en intro.js: ScrollTrigger guarda el
+     valor de history.scrollRestoration cuando arranca y lo restaura
+     después de cada refresh. Puesto más abajo (intro.js carga tras
+     ScrollTrigger) el "manual" se aplicaba tarde, ScrollTrigger ya
+     había capturado "auto" y lo devolvía; al recargar, el navegador
+     reponía el scroll donde estuviera y la intro salía a media página,
+     en negro, hasta que subías a mano. */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- ============ INTRO: NAVE → PORTAL → VÍDEO ============ -->
+<!-- Los ajustes (centro de la ventana, zoom, recorrido...) están en
+     el bloque CONFIG al principio de intro.js -->
+<div class="intro" id="intro">
+
+  <!-- El recorrido de scroll que consume la FASE 1. Su altura la fija
+       el JS a partir de CONFIG.scrollDistance -->
+  <section class="intro__track" id="intro-track">
+    <div class="intro__stage" id="intro-stage">
+
+      <!-- Detrás: lo que se ve por el ojo de buey -->
+      <div class="intro__portal">
+        <img class="intro__portal-media" id="intro-portal-image"
+             src="assets/Cabecera/portal-image.png"
+             alt="Paisaje alienígena de playa rosa bajo un cielo con planetas" />
+
+        <video class="intro__portal-media intro__portal-media--video" id="intro-portal-video"
+               src="assets/Cabecera/portal-video.mp4"
+               playsinline preload="auto"></video>
+      </div>
+
+      <!-- Delante: nave, astronauta y marco. La ventana va calada -->
+      <img class="intro__mask" id="intro-mask"
+           src="assets/Cabecera/window-mask.png"
+           alt="" aria-hidden="true" />
+
+      <p class="intro__hint" id="intro-hint">Baja para atravesar la ventana</p>
+    </div>
+  </section>
+</div>
+
+<!-- Solo aparece si el navegador bloquea el audio -->
+<button class="replay-chip intro__sound" id="intro-sound" type="button" hidden>
+  <span aria-hidden="true">♪</span> Activa el sonido y dale al play
+</button>
+
+<!-- Aparece con el vídeo: para quien ya lo ha visto y solo quiere entrar -->
+<button class="replay-chip intro__skip" id="intro-skip" type="button" hidden>
+  Saltar intro <span aria-hidden="true">→</span>
+</button>
+
+<button class="replay-chip intro__replay" id="intro-replay" type="button" hidden>
+  <span aria-hidden="true">↺</span> Ver intro
+</button>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+
+    <div class="styleguide">
+      <a class="styleguide__btn" href="estilos.html" aria-describedby="styleguide-tip" aria-label="Explorar estilos usados en este portfolio">
+        <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+          <path d="M13.6 2.2 15.4 7.9 21.1 9.7 15.4 11.5 13.6 17.2 11.8 11.5 6.1 9.7 11.8 7.9Z"/>
+          <path d="M22.6 16.9 23.6 19.6 26.3 20.6 23.6 21.6 22.6 24.3 21.6 21.6 18.9 20.6 21.6 19.6Z"/>
+          <path d="M5.6 18.9 6.4 21.0 8.5 21.8 6.4 22.6 5.6 24.7 4.8 22.6 2.7 21.8 4.8 21.0Z"/>
+        </svg>
+      </a>
+      <span class="styleguide__tip" id="styleguide-tip" role="tooltip">Explorar estilos usados en este portfolio</span>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="#home" class="nav__link is-active">Inicio</a>
+      <a href="contacto.html" class="nav__link">Contacto</a>
+      <button type="button" class="replay-chip nav__replay" id="nav-replay">
+        <span aria-hidden="true">↺</span> Ver intro
+      </button>
+    </nav>
+
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero stack-section" id="home" style="--z: 10">
+    <div class="hero__blob hero__blob--violet" aria-hidden="true"></div>
+    <div class="hero__blob hero__blob--pink" aria-hidden="true"></div>
+
+    <div class="wrap hero__grid">
+
+      <!-- Envoltorio aparte: sigue al ratón por toda la sección. El
+           avatar en sí mantiene su propio transform de hover (subida
+           + escala), así que no compiten por la misma propiedad. -->
+      <div class="avatar-follow" id="avatarFollow">
+        <div class="avatar" id="avatar" title="Pásame el ratón por encima">
+          <img class="avatar__img avatar__img--a" src="assets/avatar-alien.png" alt="Ilustración de un alien rosa con gafas de sol, avatar de Alicia" width="291" height="291">
+          <img class="avatar__img avatar__img--b" src="assets/avatar-foto.png" alt="Retrato de Alicia Romero Flores" width="291" height="291">
+        </div>
+      </div>
+
+      <div class="hero__content">
+        <h1 class="hero__title">
+          <span class="hero__hello">¡Hola! Soy Alicia,</span>
+          <!-- Sin barrido: ya tiene su propia animación (las frases que
+               se turnan), y un recorte permanente le cortaría el
+               deslizamiento de entrada y salida de cada frase. -->
+          <span class="rotator" id="rotator" aria-live="polite">
+            <span class="rotator__item is-active">diseñadora gráfica</span>
+            <span class="rotator__item">diseñadora UX/UI</span>
+            <span class="rotator__item">un alien rosa</span>
+          </span>
+        </h1>
+
+        <div class="hero__text">
+          <p>Trabajo entre el <strong>diseño gráfico y el UX/UI</strong>, y durante estos años he desarrollado proyectos de identidad, ilustración, fotografía, vídeo, interfaces, campañas y comunicación visual en formatos muy distintos. Me gusta experimentar, aprender herramientas nuevas y encontrar la forma visual de contar cada idea, mezclando <strong>diseño, comunicación y bastante curiosidad</strong>. Actualmente trabajo mucho con <strong>Inteligencia Artificial</strong>, una herramienta que ha cambiado mi forma de diseñar y explorar ideas, aunque sigo creyendo que <strong>las herramientas evolucionan y el criterio es lo que marca la diferencia</strong>.</p>
+        </div>
+
+        <a class="replay-chip replay-chip--cta" href="#contacto">¿Hablamos?</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ MIS TRABAJOS ============
+       Recorrido vertical: los bloques de texto pasan por la izquierda
+       mientras la imagen queda fija a la derecha y se va revelando con
+       clip-path. La coreografía está en script.js (initWorksReveal). -->
+  <section class="works stack-section" id="portfolio" style="--z: 20">
+
+    <div class="wrap works__scroll" id="works-scroll">
+
+      <div class="works__col">
+
+        <div class="works__panels">
+
+          <article class="works__panel">
+            <h3 class="works__name">UX/UI web</h3>
+            <div class="works__body">
+              <p class="works__desc">Landings, sitios corporativos y producto digital, de la estructura al último detalle.</p>
+              <p class="works__desc">Arquitectura, prototipos y sistemas de componentes en Figma, cuidando que funcione igual en móvil que en escritorio.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Fotomontaje</h3>
+            <div class="works__body">
+              <p class="works__desc">Antes de que la IA generara mundos en segundos, nos tocaba inventarlos en Photoshop.</p>
+              <p class="works__desc">Años de collages digitales mezclando fotografía, ilustración, textura y color. Fue bonito mientras duró.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Proyectos</h3>
+            <div class="works__body">
+              <p class="works__desc">Proyectos que empezaron siendo una cosa y acabaron convirtiéndose en veinte.</p>
+              <p class="works__desc">Marca, redes, cartelería, packaging, merchandising e imprenta: todo lo que hace que una marca deje de ser solo un logo.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Redes sociales</h3>
+            <div class="works__body">
+              <p class="works__desc">He diseñado muchas, muchas publicaciones. Para restaurantes, inmobiliarias, ocio y también para proyectos propios.</p>
+              <p class="works__desc">Campañas, fotografía, vídeo, stories y feeds con personalidad publicación tras publicación.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Imagen corporativa</h3>
+            <div class="works__body">
+              <p class="works__desc">Logotipo, paleta, tipografías y aplicaciones: no solo una imagen, todo el lenguaje que la acompaña.</p>
+              <p class="works__desc">Pienso la identidad como algo vivo, capaz de adaptarse a cualquier formato sin perder personalidad.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Papelería</h3>
+            <div class="works__body">
+              <p class="works__desc">La identidad también vive en los pequeños formatos: tarjetas, carpetas, dosieres, invitaciones y acreditaciones.</p>
+              <p class="works__desc">Obligan a pensar en materiales y acabados, y convierten una marca digital en algo que se puede tocar.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Packaging</h3>
+            <div class="works__body">
+              <p class="works__desc">Envases y etiquetas adaptando cada marca al formato, los materiales y la impresión.</p>
+              <p class="works__desc">Un buen packaging no basta con que sea bonito: tiene que reconocerse, comunicar y funcionar.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Vinilos y gran formato</h3>
+            <div class="works__body">
+              <p class="works__desc">Fachadas, escaparates, vehículos, autobuses y señalética.</p>
+              <p class="works__desc">Aquí el diseño cambia de escala: tiene que funcionar a distancia y sobre superficies muy distintas. Es ver una identidad salir de la pantalla y ocupar un espacio real.</p>
+            </div>
+          </article>
+
+          <article class="works__panel">
+            <h3 class="works__name">Gifs y animaciones</h3>
+            <div class="works__body">
+              <p class="works__desc">Empecé montando gifs fotograma a fotograma en Photoshop, con mucha paciencia.</p>
+              <p class="works__desc">Después llegó After Effects, y hoy la IA: logotipos en movimiento, transiciones y piezas para redes en una fracción del tiempo.</p>
+            </div>
+          </article>
+
+        </div>
+
+      </div>
+
+      <!-- Queda fija mientras pasan los paneles. Las imágenes van
+           apiladas: la de arriba se recorta para dejar ver la siguiente. -->
+      <div class="works__sticky">
+        <h2 class="works__title">Mis trabajos</h2>
+        <div class="works__frame" id="works-frame">
+          <img class="works__img" src="assets/Mis trabajos/ux_ui_web.png"
+               alt="Interfaz de app de festival diseñada en Figma">
+          <img class="works__img" src="assets/Mis trabajos/fotomontajes.png"
+               alt="Fotomontaje surrealista: gato, ojo cósmico, alien y cóctel sobre fondo rosa">
+          <img class="works__img" src="assets/Mis trabajos/proyectos.png"
+               alt="Proyectos de marca aplicados a distintos formatos y soportes">
+          <img class="works__img" src="assets/Mis trabajos/redes_sociales.png"
+               alt="Publicaciones y parrilla de contenido para redes sociales">
+          <img class="works__img" src="assets/Mis trabajos/identidad_corporativa.png"
+               alt="Proyecto de identidad corporativa: logotipo, paleta y recursos gráficos">
+          <img class="works__img" src="assets/Mis trabajos/papeleria.png"
+               alt="Piezas de papelería corporativa: tarjetas, carpetas y dosieres">
+          <img class="works__img" src="assets/Mis trabajos/packaging.png"
+               alt="Diseño de packaging: envases y etiquetas de producto">
+          <img class="works__img" src="assets/Mis trabajos/vinilos.jpeg"
+               alt="Diseño de gran formato aplicado a vinilos y rotulación">
+          <img class="works__img" src="assets/Mis trabajos/gifs-animaciones.gif"
+               alt="Gif animado diseñado para redes sociales">
+        </div>
+
+        <div class="badge" aria-hidden="true">
+          <svg class="badge__ring" viewBox="0 0 200 200">
+            <defs>
+              <path id="badgeCircle" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/>
+            </defs>
+            <text><textPath href="#badgeCircle" startOffset="0">ALICIA ROMERO FLORES · DISEÑO GRÁFICO · UX / UI · </textPath></text>
+          </svg>
+          <span class="badge__core"></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCIA ============ -->
+  <section class="exp stack-section" id="experiencia" style="--z: 30">
+    <div class="wrap">
+
+      <div class="section-head">
+        <h2 class="h-display reveal">Mi experiencia<br><span class="pink">profesional</span></h2>
+        <a class="replay-chip replay-chip--cta reveal" href="#contacto">Saber más</a>
+      </div>
+
+      <ol class="timeline reveal">
+
+        <li class="exp-card">
+          <div class="exp-card__panel" tabindex="0">
+            <span class="exp-card__mark" aria-hidden="true">
+              <span class="exp-card__dot"></span>
+              <span class="exp-card__logo" data-initial="S">
+                <img src="assets/Mi experiencia profesional/solbyte.svg" alt="">
+              </span>
+            </span>
+            <h3 class="exp-card__role">Diseño UX/UI</h3>
+            <p class="exp-card__org">Solbyte<br>Desarrollo de Software y App</p>
+            <div class="exp-card__detail">
+              <div class="exp-card__detail-inner">
+                <span class="exp-card__sep" aria-hidden="true">—</span>
+                <p class="exp-card__desc">Diseño de landings y experiencias web en Figma, creación de logotipos, piezas gráficas, contenido para redes y comunicación directa con cliente. Uso habitual de IA aplicada al diseño, con herramientas como Claude, ChatGPT, Nano Banana, Seedance y otros generadores de imagen y vídeo.</p>
+                <p class="exp-card__date">Junio 2023 – Actualidad</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="exp-card">
+          <div class="exp-card__panel" tabindex="0">
+            <span class="exp-card__mark" aria-hidden="true">
+              <span class="exp-card__dot"></span>
+              <span class="exp-card__logo" data-initial="B">
+                <img src="assets/Mi experiencia profesional/besoccer.svg" alt="">
+              </span>
+            </span>
+            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <p class="exp-card__org">BeSoccer<br>Resultados de Fútbol</p>
+            <div class="exp-card__detail">
+              <div class="exp-card__detail-inner">
+                <span class="exp-card__sep" aria-hidden="true">—</span>
+                <p class="exp-card__desc">Diseño de contenido para redes sociales, fotomontajes, infografías, newsletters, informes visuales y piezas para distintos soportes. Una etapa muy centrada en transformar información y actualidad en contenido visual.</p>
+                <p class="exp-card__date">Julio 2020 – Junio 2023</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="exp-card">
+          <div class="exp-card__panel" tabindex="0">
+            <span class="exp-card__mark" aria-hidden="true">
+              <span class="exp-card__dot"></span>
+              <span class="exp-card__logo" data-initial="B">
+                <img src="assets/Mi experiencia profesional/booh!.svg" alt="">
+              </span>
+            </span>
+            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <p class="exp-card__org">BOOH!<br>Centro Urbano “Bright Kitchens”</p>
+            <div class="exp-card__detail">
+              <div class="exp-card__detail-inner">
+                <span class="exp-card__sep" aria-hidden="true">—</span>
+                <p class="exp-card__desc">Desarrollo de identidad visual y aplicaciones de marca para un proyecto de restauración: banners, papelería, packaging, redes sociales, fotografía, vídeo y diferentes piezas de comunicación.</p>
+                <p class="exp-card__date">Mayo 2019 – Mayo 2020</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="exp-card">
+          <div class="exp-card__panel" tabindex="0">
+            <span class="exp-card__mark" aria-hidden="true">
+              <span class="exp-card__dot"></span>
+              <span class="exp-card__logo" data-initial="F">
+                <img src="assets/Mi experiencia profesional/diseñografico.svg" alt="">
+              </span>
+            </span>
+            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <p class="exp-card__org">Freelancer</p>
+            <div class="exp-card__detail">
+              <div class="exp-card__detail-inner">
+                <span class="exp-card__sep" aria-hidden="true">—</span>
+                <p class="exp-card__desc">Desarrollo de proyectos gráficos y audiovisuales para distintos clientes, además de colaboraciones con otros diseñadores. Una etapa para trabajar con proyectos muy diferentes y adaptarme a estilos y necesidades distintas.</p>
+                <p class="exp-card__date">Dic 2018 – Mayo 2019</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="exp-card">
+          <div class="exp-card__panel" tabindex="0">
+            <span class="exp-card__mark" aria-hidden="true">
+              <span class="exp-card__dot"></span>
+              <span class="exp-card__logo" data-initial="T">
+                <img src="assets/Mi experiencia profesional/tangoestudio.svg" alt="">
+              </span>
+            </span>
+            <h3 class="exp-card__role">Diseño Gráfico <span class="soft">(Prácticas)</span></h3>
+            <p class="exp-card__org">Tango<br>Estudio de Diseño</p>
+            <div class="exp-card__detail">
+              <div class="exp-card__detail-inner">
+                <span class="exp-card__sep" aria-hidden="true">—</span>
+                <p class="exp-card__desc">Primer contacto profesional con el día a día de un estudio de diseño: contenido para redes, fotomontaje, infografías, newsletters y distintas aplicaciones gráficas.</p>
+                <p class="exp-card__date">Oct 2018 – Dic 2018</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+
+    </div>
+  </section>
+
+  <!-- ============ FORMACIÓN — GALERÍA 3D EN SCROLL ============ -->
+  <!-- Sustituye a la antigua sección de tarjetas: ahora "Mi formación"
+       es este bloque oscuro. Recuadros vacíos por ahora. Para meter
+       una imagen basta con poner un <img> dentro de su .roto__box. -->
+  <section class="roto stack-section" id="formacion" style="--z: 40">
+
+    <!-- Título de sección: flujo normal, no sticky. Se ve y se
+         desplaza como cualquier otro título de la web, antes de que
+         arranque la animación de scroll de más abajo. -->
+    <div class="roto__head reveal">
+      <h2 class="roto__heading">
+        Mi formación<br>
+        <span class="roto__heading-violet">en diseño</span> <span class="roto__heading-pink">y más</span>
+      </h2>
+    </div>
+
+    <!-- Galaxia: aparece al llegar al último titular -->
+    <canvas class="roto__galaxy" id="roto-galaxy" aria-hidden="true"></canvas>
+
+    <!-- Viñeta: oscurece los bordes para que destaque la pieza del centro -->
+    <div class="roto__veil" aria-hidden="true"></div>
+
+    <!-- Titulares: una sola línea, sincronizada con las piezas -->
+    <div class="roto__mark">
+      <div class="roto__mark-track" id="roto-mark">
+        <span class="roto__title">Especialista en UX-UI</span>
+        <span class="roto__sep" aria-hidden="true">/</span>
+        <span class="roto__title">Márketing Digital y Branding</span>
+        <span class="roto__sep" aria-hidden="true">/</span>
+        <span class="roto__title">Máster en Diseño Gráfico</span>
+        <span class="roto__sep" aria-hidden="true">/</span>
+        <span class="roto__title">Licenciatura Bellas Artes</span>
+        <span class="roto__sep" aria-hidden="true">/</span>
+        <!-- Texto, no enlace: ocupa el centro de la pantalla justo donde
+             se arrastra la galaxia. El enlace lo lleva el botón. -->
+        <span class="roto__title">Hay más ahí fuera</span>
+      </div>
+    </div>
+
+    <!-- Descriptores: capa aparte, sin blend, para que el rosa sea rosa -->
+    <div class="roto__captions" id="roto-captions">
+      <span class="roto__caption">La Gauss. Escuela de Diseño</span>
+      <span class="roto__caption">Generation Spain. Fundación INCYDE. Málaga</span>
+      <span class="roto__caption">Estación Diseño. Escuela Superior de Diseño. Granada</span>
+      <span class="roto__caption">Universidad de Málaga</span>
+      <!-- El quinto no lleva descriptor: lo dice el botón -->
+    </div>
+
+    <!-- CTA final, aparece con la galaxia -->
+    <div class="roto__cta" id="roto-cta">
+      <a class="replay-chip replay-chip--cta roto__cta-btn" href="contacto.html">Iniciar primer contacto</a>
+    </div>
+
+    <!-- 5 piezas. Para meter la foto: un <img> dentro de su .roto__box -->
+    <div class="roto__gallery" id="roto-gallery">
+      <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/UXUI.jpeg" alt="Especialista en UX-UI"></div></div>
+      <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/MARKETINGDIGITAL.jpeg" alt="Márketing Digital y Branding"></div></div>
+      <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/MASTERDISEÑO.jpeg" alt="Máster en Diseño Gráfico"></div></div>
+      <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/BELLASARTES.jpeg" alt="Licenciatura Bellas Artes"></div></div>
+      <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/HAYMASAHIFUERA.jpeg" alt="Hay más ahí fuera"></div></div>
+    </div>
+
+    <!-- Recorrido del cierre: titular fijo → galaxia con zoom → botón -->
+    <div class="roto__finale" id="roto-finale" aria-hidden="true"></div>
+
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer" id="contacto">
+  <div class="site-footer__inner">
+
+    <a class="social" href="https://instagram.com/vomitosaa" target="_blank" rel="noopener noreferrer">
+      <span class="social__icon" aria-hidden="true">
+        <svg viewBox="0 0 46 46">
+          <rect x="4" y="4" width="38" height="38" rx="11"/>
+          <circle cx="23" cy="23" r="9"/>
+          <circle class="social__dot" cx="34" cy="12" r="2.4"/>
+        </svg>
+      </span>
+      <span class="social__handle">@vomitosaa</span>
+    </a>
+
+    <div class="contact">
+      <a class="contact__link" href="mailto:aliciaromeroflores90@gmail.com">aliciaromeroflores90@gmail.com</a>
+      <a class="contact__link" href="tel:+34688904500">688 904 500</a>
+    </div>
+
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="intro.js"></script>
+<script src="galaxy.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

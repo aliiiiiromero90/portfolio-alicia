@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto — Alicia Romero Flores</title>
+<meta name="description" content="Contacto de Alicia Romero Flores, diseñadora gráfica y UX/UI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+
+    <div class="styleguide">
+      <a class="styleguide__btn" href="estilos.html" aria-describedby="styleguide-tip" aria-label="Explorar estilos usados en este portfolio">
+        <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+          <path d="M13.6 2.2 15.4 7.9 21.1 9.7 15.4 11.5 13.6 17.2 11.8 11.5 6.1 9.7 11.8 7.9Z"/>
+          <path d="M22.6 16.9 23.6 19.6 26.3 20.6 23.6 21.6 22.6 24.3 21.6 21.6 18.9 20.6 21.6 19.6Z"/>
+          <path d="M5.6 18.9 6.4 21.0 8.5 21.8 6.4 22.6 5.6 24.7 4.8 22.6 2.7 21.8 4.8 21.0Z"/>
+        </svg>
+      </a>
+      <span class="styleguide__tip" id="styleguide-tip" role="tooltip">Explorar estilos usados en este portfolio</span>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <!-- Con el ancla #home, intro.js se salta el vídeo y entra
+           directo al hero: volver del contacto no repite la intro -->
+      <a href="index.html#home" class="nav__link">Inicio</a>
+      <a href="contacto.html" class="nav__link is-active">Contacto</a>
+      <!-- Aquí no hay intro que rearrancar: se va a la home SIN ancla,
+           que es justo lo que la reproduce desde el principio -->
+      <a class="replay-chip nav__replay" href="index.html">
+        <span aria-hidden="true">↺</span> Ver intro
+      </a>
+    </nav>
+
+  </div>
+</header>
+
+<main id="main">
+  <section class="contact-page">
+
+    <!-- Rebota por la sección, por detrás del texto. El movimiento lo
+         lleva initContactFloater() en script.js -->
+    <img class="contact-page__floater" id="contact-floater"
+         src="assets/contacto/imagen_redonda.png" alt="" aria-hidden="true">
+
+    <div class="wrap contact-page__inner">
+
+      <p class="contact-page__eyebrow">Iniciar primer contacto</p>
+      <h1 class="contact-page__title">¿Coincidimos en visión?</h1>
+      <p class="contact-page__text">Si algo de lo que has visto aquí te ha hecho clic, quizás tengamos algo en común. Me interesa participar en proyectos con criterio, estética y propósito. Escríbeme si crees que podemos crear algo interesante juntos.</p>
+
+      <ul class="contact-page__list">
+
+        <li class="contact-page__row">
+          <span class="contact-page__icons">
+            <a class="contact-page__badge" href="tel:+34688904500" aria-label="Llamar">
+              <img src="assets/contacto/telefono.svg" alt="" aria-hidden="true">
+            </a>
+            <a class="contact-page__badge" href="https://wa.me/34688904500" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <img src="assets/contacto/whp.svg" alt="" aria-hidden="true">
+            </a>
+          </span>
+          <a class="contact-page__link" href="tel:+34688904500">(+34) 688 904 500</a>
+        </li>
+
+        <li class="contact-page__row">
+          <span class="contact-page__icons">
+            <a class="contact-page__badge" href="mailto:aliciaromeroflores90@gmail.com" aria-label="Email">
+              <img src="assets/contacto/sms.svg" alt="" aria-hidden="true">
+            </a>
+          </span>
+          <a class="contact-page__link" href="mailto:aliciaromeroflores90@gmail.com">aliciaromeroflores90@gmail.com</a>
+        </li>
+
+        <li class="contact-page__row">
+          <span class="contact-page__icons">
+            <a class="contact-page__badge" href="https://www.linkedin.com/in/alicia-romero-flores-graphicdesigner/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <img src="assets/contacto/linkedin.svg" alt="" aria-hidden="true">
+            </a>
+          </span>
+          <a class="contact-page__link" href="https://www.linkedin.com/in/alicia-romero-flores-graphicdesigner/" target="_blank" rel="noopener noreferrer">@Alicia Romero Flores</a>
+        </li>
+
+        <li class="contact-page__row">
+          <span class="contact-page__icons">
+            <a class="contact-page__badge" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer" aria-label="Behance">
+              <img src="assets/contacto/behance.svg" alt="" aria-hidden="true">
+            </a>
+          </span>
+          <a class="contact-page__link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">@Alicia Romero Flores</a>
+        </li>
+
+        <li class="contact-page__row">
+          <span class="contact-page__icons">
+            <a class="contact-page__badge" href="https://www.instagram.com/vomitosaa/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <img src="assets/contacto/instagram.svg" alt="" aria-hidden="true">
+            </a>
+          </span>
+          <a class="contact-page__link" href="https://www.instagram.com/vomitosaa/" target="_blank" rel="noopener noreferrer">@vomitosaa</a>
+        </li>
+
+      </ul>
+
+      <a class="replay-chip contact-page__back" href="index.html#home">
+        <span aria-hidden="true">←</span> Volver al portfolio
+      </a>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner contact-page__foot">
+    <span>Alicia Romero Flores</span>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>

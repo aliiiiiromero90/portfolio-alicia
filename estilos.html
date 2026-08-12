@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilos — Alicia Romero Flores</title>
+<meta name="description" content="Sistema de diseño del portfolio de Alicia Romero Flores: color, tipografía, botones y componentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- ============ HEADER (mismo que el resto del sitio) ============ -->
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+
+    <div class="styleguide">
+      <a class="styleguide__btn" href="estilos.html" aria-describedby="styleguide-tip" aria-label="Explorar estilos usados en este portfolio">
+        <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+          <path d="M13.6 2.2 15.4 7.9 21.1 9.7 15.4 11.5 13.6 17.2 11.8 11.5 6.1 9.7 11.8 7.9Z"/>
+          <path d="M22.6 16.9 23.6 19.6 26.3 20.6 23.6 21.6 22.6 24.3 21.6 21.6 18.9 20.6 21.6 19.6Z"/>
+          <path d="M5.6 18.9 6.4 21.0 8.5 21.8 6.4 22.6 5.6 24.7 4.8 22.6 2.7 21.8 4.8 21.0Z"/>
+        </svg>
+      </a>
+      <span class="styleguide__tip" id="styleguide-tip" role="tooltip">Explorar estilos usados en este portfolio</span>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="index.html#home" class="nav__link">Inicio</a>
+      <a href="contacto.html" class="nav__link">Contacto</a>
+      <a class="replay-chip nav__replay" href="index.html">
+        <span aria-hidden="true">↺</span> Ver intro
+      </a>
+    </nav>
+
+  </div>
+</header>
+
+<main id="main">
+  <section class="sg">
+    <div class="wrap">
+
+      <header class="sg__head">
+        <p class="sg__eyebrow">Sistema de diseño</p>
+        <h1 class="sg__title">Estilos</h1>
+        <p class="sg__intro">Los tokens, la tipografía y los componentes con los que está construido este portfolio. Todo lo que se ve aquí sale de las mismas variables CSS que usa el resto del sitio, así que esta página se actualiza sola.</p>
+      </header>
+
+      <!-- ---------- COLOR ---------- -->
+      <section class="sg__block">
+        <h2 class="sg__h2">Color</h2>
+        <p class="sg__note">Nombres del design system original. El rosa neón es una variante más clara y saturada del rosa quasar, añadida porque sobre fondo negro el tono base se apagaba.</p>
+
+        <ul class="sg__swatches">
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--rosa-quasar-100)"></span>
+            <b>Rosa quasar 100</b><code>#FF6ABE</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--rosa-quasar-200)"></span>
+            <b>Rosa quasar 200</b><code>#FF60A0</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--rosa-neon-100)"></span>
+            <b>Rosa neón 100</b><code>#FF8FD6</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--violeta-andromeda-100)"></span>
+            <b>Violeta andrómeda 100</b><code>#9747FF</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--violeta-andromeda-200)"></span>
+            <b>Violeta andrómeda 200</b><code>#AD00FF</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--neblina-lunar-100)"></span>
+            <b>Neblina lunar 100</b><code>#FEEDFF</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--ceniza-estelar-100)"></span>
+            <b>Ceniza estelar 100</b><code>#767676</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip" style="background: var(--vacio-profundo-100)"></span>
+            <b>Vacío profundo 100</b><code>#000000</code>
+          </li>
+          <li class="sg__swatch">
+            <span class="sg__chip sg__chip--bordered" style="background: var(--luz-de-errigal-100)"></span>
+            <b>Luz de Errigal 100</b><code>#FFFFFF</code>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ---------- TIPOGRAFÍA ---------- -->
+      <section class="sg__block">
+        <h2 class="sg__h2">Tipografía</h2>
+        <p class="sg__note">Dos familias. Archivo ExtraCondensed para titulares, por su verticalidad; Poppins para todo lo que se lee seguido.</p>
+
+        <div class="sg__type">
+          <span class="sg__label">Display · Archivo ExtraCondensed 800</span>
+          <p class="sg__specimen">Mis trabajos</p>
+        </div>
+        <div class="sg__type">
+          <span class="sg__label">Cuerpo · Poppins 400</span>
+          <p class="sg__specimen sg__specimen--body">Diseño gráfico y UX/UI</p>
+        </div>
+
+        <table class="sg__scale">
+          <caption class="sg__note">Escala tipográfica. Todos los tamaños son fluidos con <code>clamp()</code>: se adaptan al ancho sin saltos de breakpoint.</caption>
+          <thead>
+            <tr><th>Token</th><th>Uso</th><th>Tamaño</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>--fs-display</code></td><td>Titulares de sección</td><td><span data-size="--fs-display">–</span></td></tr>
+            <tr><td><code>--fs-h2</code></td><td>Segundo nivel</td><td><span data-size="--fs-h2">–</span></td></tr>
+            <tr><td><code>--fs-h3</code></td><td>Tercer nivel</td><td><span data-size="--fs-h3">–</span></td></tr>
+            <tr><td><code>--desc-size</code></td><td>Prosa principal</td><td><span data-size="--desc-size">–</span></td></tr>
+            <tr><td><code>--desc-size-sm</code></td><td>Prosa en ficha estrecha</td><td><span data-size="--desc-size-sm">–</span></td></tr>
+            <tr><td><code>--fs-small</code></td><td>Apoyo y fechas</td><td><span data-size="--fs-small">–</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ---------- TEXTOS DESCRIPTIVOS ---------- -->
+      <section class="sg__block">
+        <h2 class="sg__h2">Textos descriptivos</h2>
+        <p class="sg__note">Un solo ritmo de lectura para toda la prosa del sitio: interlineado 1,55 y el cuerpo atenuado frente al titular, porque la jerarquía la marcan el color y el peso, no solo el tamaño.</p>
+
+        <div class="sg__demo sg__demo--dark">
+          <p class="sg__desc-dark">Sobre fondo oscuro, el texto va en blanco al 74%. Los <strong>términos remarcados</strong> suben a blanco pleno y hacen de balizas de lectura dentro del párrafo.</p>
+        </div>
+        <div class="sg__demo">
+          <p class="sg__desc-light">Sobre fondo claro, el mismo texto va en negro al 68%. Mismo tamaño, mismo interlineado y misma separación entre párrafos que en oscuro.</p>
+        </div>
+      </section>
+
+      <!-- ---------- BOTONES ---------- -->
+      <section class="sg__block">
+        <h2 class="sg__h2">Botones</h2>
+        <p class="sg__note">Una sola pastilla para todo el sitio, en dos variantes. Pasa el ratón por encima para ver los estados.</p>
+
+        <div class="sg__row">
+          <span class="replay-chip">↺ Ver intro</span>
+          <span class="replay-chip replay-chip--cta">¿Hablamos?</span>
+        </div>
+        <ul class="sg__list">
+          <li><code>.replay-chip</code> — base. Fondo translúcido oscuro con desenfoque, borde claro. Al pasar el ratón se rellena de rosa neón.</li>
+          <li><code>.replay-chip--cta</code> — llamada a la acción. Rosa neón de partida, violeta al pasar el ratón.</li>
+        </ul>
+      </section>
+
+      <!-- ---------- FORMAS Y MOVIMIENTO ---------- -->
+      <section class="sg__block">
+        <h2 class="sg__h2">Formas y movimiento</h2>
+        <ul class="sg__list">
+          <li><b>Radios.</b> Botones en pastilla completa (<code>999px</code>); las imágenes de trabajos van a esquina recta, sin radio.</li>
+          <li><b>Curva de animación.</b> <code>cubic-bezier(.16, 1, .3, 1)</code> en todo el sitio: arranca rápido y frena al final.</li>
+          <li><b>Movimiento reducido.</b> Con <code>prefers-reduced-motion</code> se desactivan la intro, la galaxia, el rebote de la bola y los recorridos de scroll. El contenido queda íntegro y navegable.</li>
+        </ul>
+      </section>
+
+      <a class="replay-chip sg__back" href="index.html#home">
+        <span aria-hidden="true">←</span> Volver al portfolio
+      </a>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner sg__foot">
+    <span>Alicia Romero Flores</span>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script src="script.js"></script>
+<script>
+  /* Los tamaños de la tabla se leen del CSS en vivo, no se escriben a
+     mano: si un token cambia, esta página lo refleja sin tocarla. */
+  (function () {
+    var raiz = getComputedStyle(document.documentElement);
+    var sonda = document.createElement('span');
+    sonda.style.position = 'absolute';
+    sonda.style.visibility = 'hidden';
+    document.body.appendChild(sonda);
+
+    document.querySelectorAll('[data-size]').forEach(function (celda) {
+      var token = celda.getAttribute('data-size');
+      sonda.style.fontSize = raiz.getPropertyValue(token).trim();
+      celda.textContent = Math.round(parseFloat(getComputedStyle(sonda).fontSize)) + ' px';
+    });
+
+    sonda.remove();
+  })();
+</script>
+</body>
+</html>

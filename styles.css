@@ -1,0 +1,1982 @@
+/* =========================================================
+   Portfolio Alicia Romero Flores
+   Design tokens exportados de Figma
+   ========================================================= */
+
+:root{
+  /* --- Colores (nombres del design system) --- */
+  --luz-de-errigal-100:      #FFFFFF;
+  --vacio-profundo-100:      #000000;
+  --rosa-quasar-100:         #FF6ABE;
+  --rosa-quasar-200:         #FF60A0;
+  --violeta-andromeda-100:   #9747FF;
+  --violeta-andromeda-200:   #AD00FF;
+  --neblina-lunar-100:       #FEEDFF;
+  --ceniza-estelar-100:      #767676;
+
+  /* Variante clara y más saturada de rosa-quasar-100, para texto y
+     resplandores sobre fondo oscuro — ahí el tono base se apaga y
+     pedía más luz. hsl(322 100% 78%). */
+  --rosa-neon-100:           #FF8FD6;
+
+  /* --- Alias semánticos --- */
+  --bg:        var(--luz-de-errigal-100);
+  --bg-alt:    var(--neblina-lunar-100);
+  --ink:       var(--vacio-profundo-100);
+  --ink-soft:  var(--ceniza-estelar-100);
+  --accent:    var(--rosa-quasar-100);
+
+  /* --- Tipografía --- */
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Grotesca condensada de la galería 3D (ver @font-face más abajo),
+     promovida a global para reutilizarla en los títulos de sección. */
+  --display-font: 'ArchivoXCond', 'Archivo Condensed', 'Oswald',
+                  'Roboto Condensed', 'Arial Narrow', sans-serif;
+
+  --fs-display: clamp(3rem, 6.2vw, 5.4rem);   /* 122px Figma */
+  --fs-h2:      clamp(2rem, 3.4vw, 3.05rem);  /*  62px Figma */
+  --fs-h3:      clamp(1.3rem, 1.9vw, 1.75rem);/*  35px Figma */
+  --fs-lead:    clamp(.875rem, 1.05vw, 1.0625rem); /*  25px Figma, -2px */
+  --fs-body:    clamp(.9rem, .82vw, 1rem);    /*  20px Figma */
+  --fs-small:   clamp(.82rem, .74vw, .9rem);  /*  18px Figma */
+
+  /* --- Textos descriptivos ---
+     Un único ritmo de lectura para TODA la prosa del portfolio (hero,
+     trabajos, experiencia, contacto). La referencia es el párrafo de
+     la página de contacto; antes cada sección iba por su cuenta
+     (interlineado 1.5 o 1.55, atenuación .74 / .68 / ninguna, y las
+     fichas de experiencia dos escalones más abajo de golpe), y el
+     conjunto no se leía como un mismo sistema.
+
+     Dos niveles, no más:
+       --desc-size      prosa principal (hero, trabajos, contacto)
+       --desc-size-sm   prosa en ficha estrecha (experiencia) */
+  --desc-size:    var(--fs-lead);
+  /* El mínimo (.78rem) va deliberadamente bajo respecto al de
+     --desc-size (.875rem): con un mínimo más alto, en pantallas
+     medianas los dos tokens caían a la vez en su tope inferior del
+     clamp y el escalón se quedaba en un 94%, que no se lee como
+     jerarquía. Así el salto se mantiene en ~88% en todo el rango. */
+  --desc-size-sm: clamp(.78rem, .92vw, .9375rem);
+  --desc-leading: 1.55;
+  /* Separación entre párrafos, en em: escala con el cuerpo de texto */
+  --desc-gap: 1.15em;
+  /* Atenuación frente al titular: la jerarquía la marca el color y el
+     peso, no solo el tamaño. Un valor por fondo. */
+  --desc-on-dark:  rgba(255, 255, 255, .74);
+  --desc-on-light: rgba(0, 0, 0, .68);
+
+  /* --- Layout --- */
+  --wrap: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 5.5rem);
+  --header-h: 72px;
+  --radius: 12px;
+
+  --ease: cubic-bezier(.22,.61,.36,1);
+}
+
+/* =========================================================
+   Reset
+   ========================================================= */
+
+*, *::before, *::after{ box-sizing: border-box; }
+
+html{
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body{
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+  /* Negro y no --bg (blanco): entre que la intro se retira y el hero
+     ocupa su sitio, el body queda expuesto un instante. En blanco eso
+     era un fogonazo; en negro no se nota porque tanto el vídeo como
+     el hero son oscuros. */
+  background: var(--vacio-profundo-100);
+  /* clip (no hidden): recorta el desbordamiento sin crear un contenedor
+     de scroll, que rompería el position:sticky de las secciones apiladas */
+  overflow-x: clip;
+}
+
+@supports not (overflow-x: clip){
+  body{ overflow-x: hidden; }
+}
+
+img{ display: block; max-width: 100%; height: auto; }
+ul, ol{ margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p{ margin: 0; }
+a{ color: inherit; text-decoration: none; }
+button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+:focus-visible{
+  outline: 3px solid var(--violeta-andromeda-200);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip-link{
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 999;
+  background: var(--ink);
+  color: #fff;
+  padding: .75rem 1.25rem;
+}
+.skip-link:focus{ left: 1rem; top: 1rem; }
+
+.wrap{
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.pink{ color: var(--accent); }
+.soft{ color: var(--ink-soft); font-weight: 400; }
+
+/* =========================================================
+   Intro: nave → portal → vídeo
+
+   FASE 1 la controla el scroll (GSAP ScrollTrigger, pin + scrub).
+   FASE 2 es el vídeo, con su propia línea temporal y sin ninguna
+   relación con el scroll.
+
+   Los valores ajustables (centro de la ventana, zoom, recorrido,
+   retardos) están en el bloque CONFIG de intro.js, no aquí.
+   ========================================================= */
+
+.intro{
+  position: relative;
+  z-index: 200;   /* por encima del apilado de secciones (máx. 60) */
+  background: var(--vacio-profundo-100);
+}
+
+/* El alto lo pone el JS: es el recorrido de scroll que consume la fase 1 */
+.intro__track{ position: relative; }
+
+/* Lo que se queda fijo mientras dura el recorrido. El pin lo gestiona
+   ScrollTrigger, pero el contenedor ya nace a pantalla completa */
+.intro__stage{
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--vacio-profundo-100);
+}
+
+/* Fase 2: el stage se fija por su cuenta, sin depender del pin de
+   GSAP. El pin de ScrollTrigger se suelta él solo en cuanto el scroll
+   cruza el final del recorrido — antes de que nuestro código llegue a
+   reaccionar — y si en ese instante el scroll llevaba algo de más, el
+   vídeo se quedaba cortado por arriba proporcionalmente a ese exceso.
+   Con esto el vídeo ocupa la pantalla entera pase lo que pase con el
+   scroll, que además queda bloqueado mientras dura. */
+.intro__stage--locked{
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* --- Detrás: lo que se ve por la ventana --- */
+.intro__portal{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.intro__portal-media{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+}
+.intro__portal-media--video{
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --- Delante: nave y marco, con la ventana calada --- */
+.intro__mask{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* El origen exacto lo fija el JS con CONFIG.windowCenterX/Y, medidos
+     sobre el alfa del PNG: la ventana es un círculo de 662px centrado
+     en el 49.94% / 50.05% de la imagen */
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+
+.intro__hint{
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 5vh, 3rem);
+  translate: -50% 0;
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: clamp(.75rem, 1.4vw, .95rem);
+  font-weight: 300;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--luz-de-errigal-100);
+  opacity: .75;
+  pointer-events: none;
+  animation: intro-hint 2.4s ease-in-out infinite;
+}
+/* Solo movimiento, sin tocar `opacity`: una animación CSS gana sobre
+   el valor en línea, así que si el parpadeo controlara la opacidad el
+   aviso no se podría desvanecer nunca desde JS al empezar el vídeo. */
+@keyframes intro-hint{
+  0%, 100%{ transform: translateY(0); }
+  50%     { transform: translateY(6px); }
+}
+
+/* --- Pastilla "Ver intro" / "Activar sonido" ---
+   Look compartido entre el botón flotante (visible durante el vídeo,
+   antes de que exista el menú) y el enlace dentro del menú (una vez
+   abierto, para volver a ver la intro cuando sea) */
+.replay-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--luz-de-errigal-100);
+  font-family: var(--display-font);
+  font-size: clamp(.7rem, 1.2vw, .85rem);
+  font-weight: 300;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .5s var(--ease), background .3s var(--ease),
+              border-color .3s var(--ease), color .3s var(--ease);
+}
+.replay-chip:hover{
+  background: var(--rosa-neon-100);
+  border-color: var(--rosa-neon-100);
+  color: var(--vacio-profundo-100);
+}
+
+/* --- Botones flotantes: solo mientras dura la intro, antes de que
+   haya menú donde vivir --- */
+.intro__replay,
+.intro__sound,
+.intro__skip{
+  position: fixed;
+  z-index: 300;
+  opacity: 0;
+}
+.intro__replay{ top: calc(var(--header-h) + .75rem); right: var(--gutter); }
+.intro__sound{ top: calc(var(--header-h) + .75rem); left: var(--gutter); }
+
+/* Abajo a la derecha, lejos del de sonido: son acciones opuestas
+   (quedarse a verlo / entrar ya) y juntas invitan al clic equivocado */
+.intro__skip{ bottom: clamp(1.25rem, 4vh, 2rem); right: var(--gutter); }
+
+.intro__replay[hidden],
+.intro__sound[hidden],
+.intro__skip[hidden]{ display: none; }
+
+.intro__replay.is-visible,
+.intro__sound.is-visible,
+.intro__skip.is-visible{ opacity: 1; }
+
+/* --- El mismo botón, ya dentro del menú --- */
+.nav__replay{
+  padding-block: .45rem;
+  padding-inline: .9rem;
+}
+
+/* --- Variante de color para CTAs de contenido (¿Hablamos?, Saber
+   más): mismo tamaño y tipografía que "Ver intro", pero necesitan
+   más protagonismo que un enlace de utilidad — color sólido en vez
+   de fondo oscuro translúcido, rosa neón que vira a violeta. Doble
+   clase para no depender del orden de la cascada. */
+.replay-chip.replay-chip--cta{
+  background: var(--rosa-neon-100);
+  border-color: var(--rosa-neon-100);
+  color: var(--vacio-profundo-100);
+}
+.replay-chip.replay-chip--cta:hover{
+  background: var(--violeta-andromeda-200);
+  border-color: var(--violeta-andromeda-200);
+  color: var(--luz-de-errigal-100);
+}
+
+/* --- Entrada del portfolio ---
+   El contenido existe siempre; solo se atenúa mientras dura la intro.
+   Nunca se usa `display:none` ni `visibility:hidden`, para no
+   esconderlo de buscadores ni de lectores de pantalla. */
+.intro-gate{
+  opacity: 0;
+  transition: opacity .9s var(--ease);
+}
+.intro-gate.is-open{
+  opacity: 1;
+}
+
+/* El menú y el pie sí entran con un pequeño desplazamiento; el
+   contenido principal NO. Si el hero sube mientras el vídeo se
+   disuelve, se ve como un empujón por debajo en vez de una
+   transición limpia: los dos planos tienen que estar quietos y solo
+   cruzarse en opacidad. */
+.site-header.intro-gate,
+.site-footer.intro-gate{
+  transform: translateY(-12px);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+}
+.site-footer.intro-gate{ transform: translateY(12px); }
+
+.site-header.intro-gate.is-open,
+.site-footer.intro-gate.is-open{ transform: none; }
+
+/* Bloqueo de scroll durante el vídeo de la fase 2. El pin de
+   ScrollTrigger ya mantiene el stage fijo, pero esto es la segunda
+   capa: sin el pin muerto y con el scroll aún libre, cualquier resto
+   de inercia movía la página bajo el vídeo — quedaba descentrado y
+   con una franja negra arriba hasta que el usuario volvía a bajar. */
+html.intro-locked,
+body.intro-locked{
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Con movimiento reducido no hay intro: se ve el portfolio directamente */
+@media (prefers-reduced-motion: reduce){
+  .intro{ display: none; }
+  .intro-gate{ opacity: 1; transform: none; transition: none; }
+  .intro__hint{ animation: none; }
+}
+
+/* =========================================================
+   Header
+   ========================================================= */
+
+/* Transparente de base para que se funda con el hero. El desenfoque
+   solo entra cuando hay algo detrás que pueda estorbar la lectura:
+   nada más despegarse de arriba (.is-stuck). Así arriba del todo el
+   menú y el hero comparten fondo y no se ve ninguna banda. */
+.site-header{
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  background: transparent;
+  color: var(--luz-de-errigal-100);
+  transition: box-shadow .3s var(--ease), background .3s var(--ease),
+              backdrop-filter .3s var(--ease);
+}
+.site-header.is-stuck{
+  /* Sigue siendo transparente: el desenfoque es lo que garantiza la
+     legibilidad, no una capa opaca. Un velo mínimo solo para que el
+     texto no se pierda sobre zonas muy claras. */
+  background: rgba(0, 0, 0, .18);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.08);
+}
+
+.site-header__inner{
+  height: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* --- Botón guía de estilos --- */
+.styleguide{ position: relative; display: flex; align-items: center; }
+
+.styleguide__btn{
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  transition: transform .35s var(--ease), background .35s var(--ease);
+}
+.styleguide__btn svg{ width: 26px; height: 26px; fill: #fff; }
+.styleguide__btn:hover,
+.styleguide__btn:focus-visible{
+  transform: rotate(90deg) scale(1.06);
+  background: var(--violeta-andromeda-200);
+}
+
+.styleguide__tip{
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font-size: .8rem;
+  font-weight: 500;
+  padding: .55rem 1.5rem;
+  border-radius: 40px;
+  background: var(--bg);
+  /* Explícito, no heredado: la cabecera es oscura y pone el texto en
+     blanco, así que sin esto la pastilla quedaba en blanco sobre su
+     propio fondo blanco y el aviso no se leía. */
+  color: var(--ink);
+  border: 1px solid var(--ink-soft);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-8px);
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+.styleguide:hover .styleguide__tip,
+.styleguide__btn:focus-visible + .styleguide__tip{
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* --- Nav --- */
+.nav{ display: flex; gap: clamp(1.25rem, 2.6vw, 2.9rem); }
+
+.nav__link{
+  position: relative;
+  padding-block: .3rem;
+  transition: color .25s var(--ease);
+}
+.nav__link::after{
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s var(--ease);
+}
+.nav__link:hover{ color: var(--accent); }
+.nav__link:hover::after{ transform: scaleX(1); transform-origin: left; }
+.nav__link.is-active{ color: var(--accent); }
+
+/* =========================================================
+   Botones
+   ========================================================= */
+
+.btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .7rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--luz-de-errigal-100);
+  font-size: var(--fs-body);
+  line-height: 1.2;
+  transition: transform .3s var(--ease), background .3s var(--ease), box-shadow .3s var(--ease);
+}
+.btn:hover{
+  background: var(--violeta-andromeda-200);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(173,0,255,.28);
+}
+.btn:active{ transform: translateY(-1px); }
+
+.btn--lg{ font-size: clamp(1rem, 1.3vw, 1.4rem); padding: .8rem 1.6rem; }
+.btn--underline{ text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================
+   Hero
+   ========================================================= */
+
+.hero{
+  position: relative;
+  /* Relleno ajustado: la sección tiene que caber entera bajo la
+     cabecera fija (--header-h) en el primer vistazo, sin scroll */
+  padding-block: clamp(1.1rem, 2.4vw, 2rem);
+  overflow: hidden;
+}
+/* Compuesto con .stack-section, y no solo .hero: esta regla vive
+   ANTES que `.stack-section{ background-color: var(--bg) }` en el
+   archivo, y con la misma especificidad (una clase) gana quien va
+   después en la cascada — el fondo negro se estaba pisando en
+   silencio, texto blanco sobre blanco. Con las dos clases juntas la
+   especificidad es mayor y ya no depende del orden. */
+.hero.stack-section{
+  background: var(--vacio-profundo-100);
+  color: var(--luz-de-errigal-100);
+}
+
+.hero__blob{
+  position: absolute;
+  width: clamp(240px, 28vw, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: .5;
+  pointer-events: none;
+  will-change: transform;
+}
+/* Pensados para el layout centrado: uno a cada lado, enmarcando el
+   bloque de texto en vez de amontonarse a la derecha (herencia del
+   layout de dos columnas anterior, donde el contenido vivía ahí) */
+.hero__blob--violet{
+  background: var(--violeta-andromeda-200);
+  left: -8%;
+  top: 6%;
+  animation: float-a 16s ease-in-out infinite;
+}
+.hero__blob--pink{
+  background: var(--rosa-quasar-100);
+  right: -6%;
+  bottom: 0%;
+  animation: float-b 19s ease-in-out infinite;
+}
+
+@keyframes float-a{
+  0%, 100%{ transform: translate3d(0,0,0) scale(1); }
+  50%     { transform: translate3d(-40px, 30px, 0) scale(1.08); }
+}
+@keyframes float-b{
+  0%, 100%{ transform: translate3d(0,0,0) scale(1); }
+  50%     { transform: translate3d(30px, -40px, 0) scale(.94); }
+}
+
+.hero__grid{
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(1.4rem, 2.6vw, 2rem);
+}
+
+.hero__content{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* --- Avatar con swap --- */
+
+/* Envoltorio que persigue el ratón por toda la sección. Separado del
+   propio avatar para no pelear por la propiedad `transform`, que el
+   avatar ya usa para su subida + escala al pasar el ratón por
+   encima. `translate` (no `transform`) porque son propiedades CSS
+   independientes: cada una anima la suya sin pisar a la otra. */
+.avatar-follow{
+  width: 100%;
+  max-width: 138px;
+  margin-inline: auto;
+  translate: var(--fx, 0px) var(--fy, 0px);
+  /* Sin `transition`: el seguimiento lo suaviza el bucle de rAF en
+     script.js interpolando hacia la posición del ratón. Con una
+     transición encima, el avatar llegaba medio segundo tarde y se
+     leía como deriva, no como seguimiento. */
+  will-change: translate;
+}
+
+.avatar{
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  isolation: isolate;
+  box-shadow: 0 18px 50px rgba(0,0,0,.14);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.avatar:hover{
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 26px 60px rgba(173,0,255,.28);
+}
+.avatar__img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .55s var(--ease), transform .8s var(--ease);
+}
+.avatar__img--b{ opacity: 0; transform: scale(1.08); }
+
+.avatar.is-flipped .avatar__img--a{ opacity: 0; transform: scale(1.08); }
+.avatar.is-flipped .avatar__img--b{ opacity: 1; transform: scale(1); }
+
+/* --- Titular --- */
+.hero__title{
+  font-family: var(--display-font);
+  /* Mismo tamaño que "Mis trabajos" y "Mi experiencia profesional":
+     los tres titulares de sección al mismo nivel visual */
+  font-size: var(--fs-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  /* Texto claro sobre fondo oscuro necesita algo más de aire que
+     sobre claro, si no, el trazo fino de las letras se cierra */
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-wrap: balance;
+  text-align: center;
+  /* .hero__content es flex con align-items:center, así que sin esto el
+     h1 se encogía al ancho de "¡Hola! Soy Alicia," (541px). Las frases
+     del rotador son más anchas (hasta 638px), desbordaban esa caja y
+     el sobrante se iba entero a la derecha: se veían descentradas.
+     A ancho completo caben todas y el text-align sí las centra. */
+  width: 100%;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.hero__hello{ display: block; }
+
+.rotator{
+  display: block;
+  position: relative;
+  height: 1.05em;
+  color: var(--rosa-neon-100);
+  text-align: center;
+}
+/* left y right a 0 (no solo left): cada frase se posiciona en
+   absoluto, así que sin el segundo borde el cuadro tenía el ancho del
+   texto y `text-align:center` no tenía sobre qué centrar */
+.rotator__item{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(.45em);
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+.rotator__item.is-active{ opacity: 1; transform: translateY(0); }
+.rotator__item.is-leaving{ opacity: 0; transform: translateY(-.45em); }
+
+.hero__text{
+  /* Más ancho que un párrafo de lectura habitual (65-75ch): a
+     propósito, para que el bloque quede bajo, no alto, y quepa
+     entero bajo el pliegue. Es lo único que se sale del patrón
+     común, y por una razón de layout, no de estilo. */
+  max-width: 80ch;
+  margin-inline: auto;
+  font-size: var(--desc-size);
+  color: var(--desc-on-dark);
+  line-height: var(--desc-leading);
+  margin-bottom: clamp(1.1rem, 2vw, 1.6rem);
+}
+.hero__text strong{ font-weight: 600; color: var(--luz-de-errigal-100); }
+
+/* =========================================================
+   Secciones con fondo alterno
+   ========================================================= */
+
+.section--mist{ background: var(--bg-alt); }
+
+/* ---------------------------------------------------------
+   Scroll apilado: cada sección se queda fija y la siguiente
+   se superpone encima. El `top` lo calcula script.js según
+   la altura real de cada sección (min(0, alturaVentana - alto)),
+   de modo que las secciones más altas que la pantalla se ven
+   enteras antes de quedarse fijas.
+   --------------------------------------------------------- */
+
+.stack-section{
+  position: sticky;
+  top: 0;
+  z-index: var(--z, 1);
+  /* fondo opaco obligatorio: es lo que tapa la sección anterior */
+  background-color: var(--bg);
+}
+.stack-section.section--mist{ background-color: var(--bg-alt); }
+
+/* Sombra proyectada hacia arriba: la sección entrante parece
+   flotar sobre la que está fija detrás */
+.stack-section + .stack-section,
+.site-footer{
+  box-shadow: 0 -22px 45px rgba(0,0,0,.10);
+}
+
+.site-footer{ position: relative; z-index: 60; }
+
+.works,
+.exp{
+  border-top: 1px solid var(--ink);
+  padding-block: clamp(3.5rem, 8vw, 7.5rem);
+}
+.section-head{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.h-display{
+  font-family: var(--display-font);
+  /* Mismo tamaño que "Hola! Soy Alicia" (.hero__title) y "Mis
+     trabajos" (.works__title): las tres son titulares de sección al
+     mismo nivel, no debían quedar en escalas distintas */
+  font-size: var(--fs-display);
+  /* 800 y no 700: de Archivo solo van los pesos 300 y 800 (ver
+     @font-face más abajo); pedir 700 deja al navegador improvisar */
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   Mis trabajos
+   ========================================================= */
+
+/* El titular acompaña a la imagen fija (dentro de .works__sticky) y
+   sube y baja con ella, pero en flujo normal ENCIMA del marco, no
+   superpuesto: no debe tapar nada de la foto */
+.works__title{
+  font-family: var(--display-font);
+  color: var(--ink);
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-align: left;
+  /* Espacio de seguridad entre el titular y la imagen */
+  margin: 0 0 clamp(1rem, 2.2vw, 1.75rem);
+}
+
+/* --- Recorrido a dos columnas ---
+   Los paneles de texto pasan por la izquierda mientras la imagen
+   queda fija a la derecha. El `sticky` es CSS puro: el JS solo se
+   ocupa del recorte de las imágenes, así que si el JS falla la
+   sección sigue leyéndose y navegándose igual. */
+.works__scroll{
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+/* Columna izquierda: los paneles y, pegada abajo, la línea de progreso */
+.works__col{
+  display: flex;
+  flex-direction: column;
+}
+
+.works__panels{
+  display: flex;
+  flex-direction: column;
+}
+
+/* 62vh y no 100vh: a pantalla completa por trabajo el recorrido se
+   hacía larguísimo (cuatro pantallas solo para esta sección). Con
+   62vh sigue habiendo margen de sobra para que el recorte de cada
+   imagen se lea entero, y el scroll baja casi a la mitad. */
+.works__panel{
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .6rem;
+}
+.works__index{
+  font-family: var(--display-font);
+  font-size: clamp(.8rem, 1.1vw, .95rem);
+  font-weight: 300;
+  letter-spacing: .3em;
+  color: var(--rosa-neon-100);
+  margin: 0;
+}
+.works__name{
+  font-family: var(--display-font);
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  margin: 0;
+}
+/* Cada panel trae varios párrafos cortos, no uno solo: el hueco
+   entre ellos lo pone el contenedor, no un margen en el párrafo */
+.works__body{
+  display: grid;
+  gap: var(--desc-gap);
+  max-width: 42ch;
+  margin-top: .6em;
+}
+.works__desc{
+  font-size: var(--desc-size);
+  color: var(--desc-on-light);
+  line-height: var(--desc-leading);
+  margin: 0;
+}
+
+/* --- La columna que se queda fija --- */
+.works__sticky{
+  position: sticky;
+  /* El titular va dentro, en flujo, encima del marco: el conjunto
+     entero se queda fijo justo debajo de la cabecera */
+  top: calc(var(--header-h) + clamp(1.5rem, 3vw, 2.5rem));
+  /* Conserva su altura natural: es el contexto de posicionamiento del
+     badge, y con `height: 0` se colapsaría contra el borde */
+}
+
+/* Marco grande, como el que había. Esquinas rectas: sin border-radius */
+.works__frame{
+  position: relative;
+  aspect-ratio: 1111 / 716;
+  overflow: hidden;
+  background: var(--vacio-profundo-100);
+}
+.works__img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* El JS anima este recorte para descubrir la imagen siguiente.
+     Valor de partida completo: sin JS se ve la primera, que es un
+     estado válido. */
+  clip-path: inset(0);
+  will-change: clip-path;
+}
+
+/* Orden de apilado INVERSO al del documento: la primera imagen tiene
+   que quedar ARRIBA para que al recortarla asome la segunda. Sin
+   esto, la última del HTML se pinta encima de todas y recortar las
+   de abajo no descubre nada — el efecto no se veía en absoluto. */
+.works__img:nth-child(1){ z-index: 9; }
+.works__img:nth-child(2){ z-index: 8; }
+.works__img:nth-child(3){ z-index: 7; }
+.works__img:nth-child(4){ z-index: 6; }
+.works__img:nth-child(5){ z-index: 5; }
+.works__img:nth-child(6){ z-index: 4; }
+.works__img:nth-child(7){ z-index: 3; }
+.works__img:nth-child(8){ z-index: 2; }
+.works__img:nth-child(9){ z-index: 1; }
+
+@media (max-width: 900px){
+  /* Flex y no grid: en grid, el bloque de la derecha del contenedor
+     de un elemento `sticky` es SU celda, así que solo podría moverse
+     dentro de su propia fila y no se quedaría fijo. En flex el bloque
+     contenedor es el contenedor entero, que es alto, y sí viaja. Sin
+     esto la imagen se iba con el scroll y las nueve fichas de texto se
+     leían con una sola imagen: el cambio de foto no se veía. */
+  .works__scroll{
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.2rem, 4vw, 2rem);
+  }
+  .works__sticky{
+    order: -1;
+    position: sticky;
+    top: calc(var(--header-h) + .5rem);
+    height: auto;
+    z-index: 3;
+    /* Tapa el texto que va pasando por detrás al subir */
+    background: var(--bg);
+    padding-bottom: .75rem;
+  }
+  /* Recorrido por ficha. Sin esto quedaban en ~240px de alto contra una
+     pantalla de 812: cada una completaba su transición enseguida y las
+     nueve imágenes se gastaban en la primera mitad de la sección, con
+     el resto del scroll mostrando siempre la última. El revelado usa
+     la altura de la ficha como referencia, así que necesita altura. */
+  .works__panel{
+    min-height: 52vh;
+    justify-content: center;
+    padding-block: clamp(1.5rem, 6vw, 2.5rem);
+  }
+  /* El titular ya no necesita tanto aire sobre una imagen más pequeña */
+  .works__title{ margin-bottom: clamp(.6rem, 2.5vw, 1rem); }
+}
+
+.badge{
+  position: absolute;
+  right: -2%;
+  bottom: -14%;
+  /* Sin esto quedaba por detrás de .works__img (z-index hasta 9),
+     mismo contexto de apilamiento que crea el sticky de .works__sticky */
+  z-index: 20;
+  width: clamp(140px, 17vw, 240px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.badge__ring{
+  width: 100%;
+  height: 100%;
+  animation: spin 26s linear infinite;
+}
+.badge__ring text{
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  fill: var(--ink);
+}
+
+/* --- Volver arriba ---
+   Fijo abajo a la derecha, aparece solo tras bajar un poco (JS). */
+.to-top{
+  position: fixed;
+  right: var(--gutter);
+  bottom: clamp(1.25rem, 4vh, 2rem);
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--luz-de-errigal-100);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(.5rem);
+  pointer-events: none;
+  transition: opacity .3s var(--ease), transform .3s var(--ease), background .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);
+}
+.to-top.is-visible{
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.to-top:hover{
+  background: var(--rosa-neon-100);
+  border-color: var(--rosa-neon-100);
+  color: var(--vacio-profundo-100);
+}
+.badge__core{
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* =========================================================
+   Galería 3D en scroll
+   Columna de piezas solapadas, desplazadas en onda seno, que
+   giran en 3D según su posición respecto al centro de la
+   pantalla. Inspirado en el demo de Codrops, reescrito sin
+   GSAP ni Lenis para no depender de CDN.
+   ========================================================= */
+
+/* Sustituta de la "scale-variable" del demo (Adobe Fonts, de pago):
+   Archivo ExtraCondensed es la grotesca condensada más parecida. */
+@font-face{
+  font-family: 'ArchivoXCond';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Archivo ExtraCondensed Light'), local('ArchivoExtraCondensed-Light');
+}
+@font-face{
+  font-family: 'ArchivoXCond';
+  font-style: normal;
+  font-weight: 800;
+  src: local('Archivo ExtraCondensed ExtraBold'), local('ArchivoExtraCondensed-ExtraBold');
+}
+
+.roto{
+  /* Mismas medidas que el demo de referencia */
+  --roto-item-w: 300px;   /* ancho de pieza */
+  --roto-item-ar: 4 / 5;  /* todas iguales */
+  /* El ejemplo usa -5rem con la raíz a 11px, o sea 55px reales.
+     Aquí la raíz son 16px, así que se fija en px para que el
+     solape sea idéntico. */
+  --roto-overlap: 55px;
+
+  /* Negro puro, no el #141414 del demo original: el título va por
+     encima de la viñeta y el resto de la sección por debajo, así que
+     con un gris oscuro se veía el corte entre ambas zonas. Sobre
+     negro puro la viñeta no tiene nada que oscurecer y no hay costura. */
+  --roto-bg: var(--vacio-profundo-100);
+  --roto-marquee: rgba(251, 251, 251, .942);
+  --roto-shadow-in: rgba(0, 0, 0, .2);
+  --roto-shadow-out: rgba(0, 0, 0, .8);
+  --roto-mark-size: clamp(2rem, 16vw, 8rem);
+  /* alias local: --display-font ahora vive en :root para poder
+     reutilizar la misma tipografía en los títulos de otras secciones */
+  --roto-font: var(--display-font);
+
+  /* OJO: nada de `position` aquí. Este bloque va después de
+     .stack-section en el archivo, así que un `position: relative`
+     pisaría el `position: sticky` del apilado. Como el JS le
+     asigna un `top` negativo, en `relative` eso no fija la
+     sección: la arrastra hacia arriba y tapa toda la página. */
+  overflow: clip;
+  padding-block: 25vh 35vh;
+  background: var(--roto-bg);
+  border-top: 1px solid var(--ink);
+}
+
+/* --- Título de sección ---
+   Flujo normal, no sticky: se ve y se desplaza como cualquier otro
+   título mientras se hace scroll, ANTES de que las piezas sticky de
+   más abajo (galaxia, marquee...) entren en juego. */
+.roto__head{
+  position: relative;
+  z-index: 7;
+  padding-block: clamp(4rem, 12vh, 9rem) clamp(2.5rem, 7vh, 5rem);
+  text-align: center;
+}
+/* Pequeño y de trazo fino a propósito: es un rótulo de sección, no
+   el protagonista. La línea de titulares que pasa después es la que
+   manda, y con peso 800 las dos competían. */
+.roto__heading{
+  font-family: var(--display-font);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.05;
+  letter-spacing: .06em;
+  color: var(--roto-marquee);
+  font-size: clamp(1.15rem, 2.4vw, 1.9rem);
+  text-wrap: balance;
+}
+/* Morado neón + rosa: dos colores sólidos, uno por palabra clave, en
+   vez de un degradado sobre el texto — más legible y con más carácter.
+   Sin `text-shadow`: el neón lo da el color, no un halo alrededor. */
+.roto__heading-violet{ color: var(--violeta-andromeda-200); }
+.roto__heading-pink{ color: var(--rosa-neon-100); }
+
+/* --- Galaxia ---
+   Mismo truco que la viñeta: sticky con alto de pantalla y margen
+   negativo que lo anula, para que se comporte como fija pero solo
+   dentro de esta sección. */
+.roto__galaxy{
+  position: sticky;
+  top: 0;
+  /* Capas de la sección:
+     1 galaxia · 2 piezas · 3 titulares · 4 descriptores · 5 CTA · 6 viñeta
+     Todo lo que va por encima de la galaxia lleva pointer-events: none,
+     si no se come el arrastre. */
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  margin-bottom: -100vh;
+  opacity: 0;
+  pointer-events: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.roto__galaxy:active{ cursor: grabbing; }
+
+/* --- Viñeta ---
+   En el demo es un `body::after` fijo. Aquí va sticky con alto de
+   pantalla y margen negativo que anula ese alto, para que se
+   comporte como fija pero solo dentro de esta sección. */
+.roto__veil{
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 100vh;
+  margin-bottom: -100vh;
+  pointer-events: none;
+  background: radial-gradient(var(--roto-shadow-in) 10%, var(--roto-shadow-out) 80%);
+}
+
+/* --- Titulares en una línea --- */
+.roto__mark{
+  position: sticky;
+  top: 50vh;
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: difference;
+}
+.roto__mark-track{
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: 0 -50%;
+  display: flex;
+  align-items: baseline;
+  gap: 3rem;
+  width: max-content;
+  font-family: var(--roto-font);
+  font-weight: 800;
+  font-size: var(--roto-mark-size);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--roto-marquee);
+  will-change: transform;
+}
+.roto__sep{ opacity: .55; }
+
+/* En el cierre el titular deja de mezclarse y pasa a blanco puro.
+   El `difference` es lo que le da gracia mientras pasa por encima de
+   las piezas, pero sobre la galaxia lo invierte y lo deja deslavado,
+   y justo ahí es cuando tiene que rematar la sección. */
+.roto__mark.is-final{ mix-blend-mode: normal; }
+.roto__mark.is-final .roto__mark-track{
+  color: var(--luz-de-errigal-100);
+  transition: color .45s var(--ease);
+}
+
+
+/* --- Descriptores ---
+   Fuera del marquee a propósito: `mix-blend-mode` se aplica al grupo
+   entero, así que un hijo no puede librarse del blend y el rosa
+   saldría invertido. */
+.roto__captions{
+  position: sticky;
+  top: calc(50vh + var(--roto-mark-size) * .62);
+  z-index: 4;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.roto__caption{
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--roto-font);
+  font-weight: 300;
+  font-size: clamp(.7rem, 1.5vw, 1.05rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  /* Blanco, no el rosa neón que llevaba antes. Sobre negro puro el rosa
+     daba 10:1 y cumplía de sobra, pero aquí el fondo no es negro puro:
+     la galaxia pasa por detrás y en las zonas de partículas el contraste
+     real cae. Con 11px, peso 300 y mayúsculas muy espaciadas, no había
+     margen para perder nada. El blanco sube a 21:1. */
+  color: var(--luz-de-errigal-100);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* --- CTA final ---
+   Abajo, no en mitad de la galaxia: el orden en pantalla queda
+   titular arriba · galaxia en el centro · botón debajo */
+.roto__cta{
+  position: sticky;
+  top: 76vh;
+  z-index: 5;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  /* flex-start y no el `stretch` por defecto: con la capa a `height:0`,
+     estirar el botón lo aplastaba (20px en vez de sus 37px naturales) */
+  align-items: flex-start;
+  pointer-events: none;
+  opacity: 0;
+}
+/* Solo recupera el puntero que la capa desactiva: tipografía, tamaño
+   y alto los hereda de .replay-chip, como el resto de botones */
+.roto__cta-btn{ pointer-events: auto; }
+
+/* --- Columna de piezas --- */
+.roto__gallery{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Nada aquí es interactivo, y ocupa toda la sección: si captura
+     el puntero, la galaxia de debajo no se puede arrastrar */
+  pointer-events: none;
+}
+
+/* Recorrido extra tras la última pieza: aquí el titular se queda
+   quieto, la galaxia entra con zoom y al final aparece el botón */
+.roto__finale{
+  height: 190vh;
+}
+
+/* Envoltorio: da la perspectiva y lleva el desplazamiento en onda */
+.roto__item{
+  width: 100%;
+  max-width: var(--roto-item-w);
+  aspect-ratio: var(--roto-item-ar);
+  margin-bottom: calc(var(--roto-overlap) * -1);
+  perspective: 900px;
+  will-change: transform;
+}
+.roto__item:last-child{ margin-bottom: 0; }
+
+/* Lo que gira. Admite un <img> dentro sin tocar nada más */
+.roto__box{
+  width: 100%;
+  height: 100%;
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, .2);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.roto__box img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .roto__item,
+  .roto__box,
+  .roto__mark-track{ transform: none !important; }
+  .roto__item{ margin-bottom: 1.5rem; }
+  .roto__caption{ opacity: 1; position: static; translate: none; }
+  .roto__captions{ height: auto; text-align: center; }
+}
+
+/* =========================================================
+   Experiencia
+   ========================================================= */
+
+.timeline{
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(.5rem, 1vw, 1rem);
+}
+.timeline::before{
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  /* Centrada con el círculo (.exp-card__mark, 51px): mismo padding-top
+     que .exp-card__panel + la mitad del círculo. Antes era un valor
+     fijo (25px) que no seguía ese padding, así que la línea quedaba
+     por encima del centro real */
+  top: calc(clamp(1rem, 1.6vw, 1.55rem) + 25.5px);
+  height: 1px;
+  background: var(--ink);
+  opacity: .18;
+}
+
+/* El panel va en posición absoluta (crece hacia abajo sin empujar a
+   las tarjetas vecinas), así que la tarjeta reserva su propia altura */
+.exp-card{
+  position: relative;
+  /* script.js sobrescribe --exp-card-h midiendo el panel más alto */
+  min-height: var(--exp-card-h, 470px);
+}
+
+.exp-card__panel{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: clamp(1rem, 1.6vw, 1.55rem) clamp(.9rem, 1.9vw, 1.95rem);
+  text-align: center;
+  border-radius: var(--radius);
+  background: transparent;
+  transition:
+    background .4s var(--ease),
+    box-shadow .4s var(--ease),
+    transform .4s var(--ease);
+}
+.exp-card__panel:hover,
+.exp-card__panel:focus-visible{
+  z-index: 5;
+  background: var(--luz-de-errigal-100);
+  box-shadow: 0 18px 45px rgba(0,0,0,.13);
+  transform: translateY(-6px);
+}
+
+/* --- Punto negro → logo violeta --- */
+.exp-card__mark{
+  position: relative;
+  display: block;
+  width: 51px;
+  height: 51px;
+  margin: 0 auto .7rem;
+}
+.exp-card__dot,
+.exp-card__logo{
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  transition: opacity .35s var(--ease), transform .45s var(--ease);
+}
+.exp-card__dot{
+  width: 25px;
+  height: 25px;
+  background: var(--ink);
+}
+.exp-card__logo{
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--violeta-andromeda-100);
+  color: var(--luz-de-errigal-100);
+  font-size: 1.1rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: scale(.4);
+}
+/* Inicial de reserva mientras no haya archivo de logo */
+.exp-card__logo::before{ content: attr(data-initial); }
+.exp-card__logo img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exp-card__panel:hover .exp-card__dot,
+.exp-card__panel:focus-visible .exp-card__dot{
+  opacity: 0;
+  transform: scale(.3);
+}
+.exp-card__panel:hover .exp-card__logo,
+.exp-card__panel:focus-visible .exp-card__logo{
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* --- Textos --- */
+.exp-card__role{
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.exp-card__org{
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+/* Despliegue con altura animada (grid 0fr → 1fr) */
+.exp-card__detail{
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .45s var(--ease), opacity .35s var(--ease);
+}
+.exp-card__detail-inner{ overflow: hidden; }
+
+.exp-card__panel:hover .exp-card__detail,
+.exp-card__panel:focus-visible .exp-card__detail{
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.exp-card__sep{
+  display: block;
+  color: var(--ink-soft);
+  line-height: 1;
+  padding-block: .5rem .35rem;
+}
+/* Un escalón por debajo de la prosa principal: la ficha es estrecha
+   (una de cinco columnas), pero mantiene el mismo interlineado y la
+   misma atenuación que el resto del portfolio */
+.exp-card__desc{
+  font-size: var(--desc-size-sm);
+  line-height: var(--desc-leading);
+  color: var(--desc-on-light);
+}
+.exp-card__date{
+  margin-top: .6rem;
+  font-size: var(--fs-small);
+  color: var(--violeta-andromeda-100);
+}
+
+/* Sin hover (táctil): la ficha se muestra siempre desplegada */
+@media (hover: none){
+  .timeline{ align-items: start; }
+  .exp-card{ min-height: 0; }
+  .exp-card__panel{
+    position: static;
+    background: var(--luz-de-errigal-100);
+    box-shadow: 0 10px 30px rgba(0,0,0,.07);
+  }
+  .exp-card__dot{ opacity: 0; }
+  .exp-card__logo{ opacity: 1; transform: scale(1); }
+  .exp-card__detail{ grid-template-rows: 1fr; opacity: 1; }
+  .timeline::before{ display: none; }
+}
+
+/* =========================================================
+   Placeholders (imágenes pendientes)
+   ========================================================= */
+
+.ph{
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  background:
+    repeating-linear-gradient(45deg,
+      rgba(255,106,190,.08) 0 12px,
+      rgba(151,71,255,.08) 12px 24px);
+  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: var(--radius);
+}
+.ph__label{
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.ph__label em{ font-style: normal; opacity: .7; font-size: .85em; }
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+.site-footer{
+  background: var(--vacio-profundo-100);
+  color: var(--luz-de-errigal-100);
+  padding-block: 1.1rem;
+}
+.site-footer__inner{
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.social{
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  transition: color .3s var(--ease);
+}
+.social__icon{ width: 34px; height: 34px; flex: none; }
+.social__icon svg{
+  width: 100%; height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.social__icon .social__dot{ fill: currentColor; stroke: none; }
+.social__handle{ text-decoration: underline; text-underline-offset: 3px; }
+.social:hover{ color: var(--rosa-quasar-100); }
+
+.contact{ display: flex; gap: clamp(1rem, 3vw, 3.5rem); flex-wrap: wrap; }
+.contact__link{ transition: color .3s var(--ease); }
+.contact__link:hover{ color: var(--rosa-quasar-100); }
+
+/* =========================================================
+   Scroll reveal
+   ========================================================= */
+
+.reveal{
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.is-visible{ opacity: 1; transform: none; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 1100px){
+  .works__grid{ grid-template-columns: 1fr; }
+  .works__right{ order: -1; }
+  .badge{ right: 2%; bottom: -10%; }
+
+  .timeline{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .timeline::before{ display: none; }
+}
+
+@media (max-width: 760px){
+  :root{ --header-h: 62px; }
+
+  .styleguide__tip{
+    left: 0;
+    top: calc(100% + 10px);
+    translate: 0;
+    white-space: normal;
+    width: min(72vw, 320px);
+  }
+
+  .avatar-follow{ max-width: 130px; }
+
+  .hero__blob{ filter: blur(90px); opacity: .55; }
+
+  .section-head{ flex-direction: column; align-items: flex-start; }
+
+  .timeline{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+  /* El sello va fuera en móvil. Medido a 375px: el marco queda en
+     335x216 y el sello de 130px le comía la mitad justo encima de la
+     foto del trabajo. Es un adorno; la foto no. */
+  .badge{ display: none; }
+
+  .site-footer__inner{ flex-direction: column; align-items: flex-start; }
+  .contact{ flex-direction: column; gap: .35rem; }
+}
+
+@media (max-width: 460px){
+  /* La escala display tenía el suelo del clamp en 3rem (48px), pensado
+     para pantallas grandes. En un móvil de 320px eso son 48px de
+     condensada en una columna de 280: el titular del hero se comía dos
+     líneas y la sección no cabía en pantalla. Aquí baja el suelo. */
+  :root{ --fs-display: clamp(2.1rem, 11vw, 3rem); }
+
+  .timeline{ grid-template-columns: 1fr; }
+  .nav{ gap: 1rem; font-size: .85rem; }
+
+  .avatar-follow{ max-width: 104px; }
+
+  /* Icono y dato en la misma línea, como en el boceto original.
+     Medido: el correo, que es el más largo, ocupa 272px de los 335
+     disponibles, así que apilarlos solo alargaba la página. */
+  .contact-page__list{ align-items: flex-start; }
+  .contact-page__row{ flex-direction: row; align-items: center; gap: .8rem; }
+  .contact-page__link{ overflow-wrap: anywhere; }
+}
+
+/* ---------------------------------------------------------
+   Móvil: dos piezas que cambian de forma, no solo de tamaño
+
+   Va al final de las media queries a propósito. Ambas reescriben
+   propiedades (`display`, `grid-template-columns`) declaradas en los
+   bloques de arriba con la misma especificidad, así que necesitan ir
+   después en el archivo para ganar la cascada.
+   --------------------------------------------------------- */
+@media (max-width: 900px){
+
+  /* --- Mis trabajos: imagen a sangre ---
+     Título arriba, debajo la imagen ocupando todo el ancho, y el texto
+     de cada trabajo pasando por debajo al hacer scroll. El contenedor
+     es un .wrap con gutter lateral; el margen negativo lo cancela para
+     que la foto llegue a los bordes de la pantalla. */
+  /* La regla de escritorio trae `align-items: start`, que en flex impide
+     que el hijo se estire: sin esto la imagen se quedaba en el ancho de
+     su contenido (262px de 375) en vez de llegar a los bordes. */
+  .works__scroll{ align-items: stretch; }
+  .works__sticky{
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: 0;
+  }
+  /* El titular sí conserva el gutter: alineado con el texto de abajo */
+  .works__title{ padding-inline: var(--gutter); }
+  .works__frame{ border-radius: 0; }
+
+  /* --- Experiencia: carrusel horizontal ---
+     Cinco fichas apiladas en vertical eran cinco pantallas de scroll.
+     En horizontal se recorren con el dedo y la sección ocupa una. */
+  .timeline{
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    align-items: stretch;
+    /* A sangre, para que la ficha siguiente se intuya por el borde y se
+       entienda que hay más deslizando */
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    -webkit-overflow-scrolling: touch;
+    /* La barra nativa sobra: el propio corte de la ficha ya avisa */
+    scrollbar-width: none;
+  }
+  .timeline::-webkit-scrollbar{ display: none; }
+
+  .exp-card{
+    flex: 0 0 min(78%, 300px);
+    scroll-snap-align: start;
+    /* script.js reserva la altura del panel más alto para el hover del
+       escritorio; en el carrusel cada ficha va desplegada y se mide sola */
+    min-height: 0;
+  }
+  /* Desplegadas siempre. Esto ya lo hace el bloque `hover: none`, pero
+     se repite aquí para que también valga en una ventana de escritorio
+     estrechada, donde el puntero sigue siendo fino y aquel no aplica. */
+  .exp-card__panel{
+    position: static;
+    height: 100%;
+    background: var(--luz-de-errigal-100);
+    box-shadow: 0 10px 30px rgba(0,0,0,.07);
+  }
+  .exp-card__dot{ opacity: 0; }
+  .exp-card__logo{ opacity: 1; transform: scale(1); }
+  .exp-card__detail{ grid-template-rows: 1fr; opacity: 1; }
+}
+
+/* =========================================================
+   Página de contacto (contacto.html)
+   Mismo lenguaje que el hero: fondo oscuro, título display grande,
+   centrado. Las insignias de contacto reinterpretan en claro-sobre-
+   oscuro el boceto que pasó Alicia (círculos negros sobre fondo claro).
+   ========================================================= */
+
+.contact-page__brand{
+  font-family: var(--display-font);
+  font-weight: 800;
+  letter-spacing: .02em;
+  font-size: clamp(.85rem, 1.4vw, 1rem);
+  text-transform: uppercase;
+}
+
+.contact-page{
+  min-height: calc(100dvh - var(--header-h));
+  display: flex;
+  align-items: center;
+  background: var(--vacio-profundo-100);
+  color: var(--luz-de-errigal-100);
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+.contact-page__inner{
+  position: relative;
+  /* Por encima de la imagen que rebota */
+  z-index: 1;
+  width: 100%;
+  text-align: center;
+}
+
+/* --- Imagen que rebota por la sección ---
+   Detrás del texto y sin capturar el puntero. La posición la mueve
+   script.js (initContactFloater) escribiendo --fx / --fy. */
+.contact-page__floater{
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: clamp(120px, 15vw, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  /* `translate` y `rotate` son propiedades independientes: el giro no
+     pisa al desplazamiento y cada uno se escribe por su lado */
+  translate: var(--fx, 0px) var(--fy, 0px);
+  rotate: var(--fr, 0deg);
+  will-change: translate, rotate;
+}
+.contact-page__eyebrow{
+  font-family: var(--display-font);
+  font-size: clamp(.8rem, 1.1vw, .95rem);
+  font-weight: 300;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--rosa-neon-100);
+  margin: 0 0 1rem;
+}
+.contact-page__title{
+  font-family: var(--display-font);
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: .98;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin: 0 auto clamp(1.4rem, 2.8vw, 2rem);
+}
+/* Referencia del patrón: el resto de la prosa del portfolio sigue
+   estos mismos tokens */
+.contact-page__text{
+  max-width: 62ch;
+  margin: 0 auto clamp(2.6rem, 5.5vw, 3.75rem);
+  font-size: var(--desc-size);
+  color: var(--desc-on-dark);
+  line-height: var(--desc-leading);
+}
+
+.contact-page__list{
+  list-style: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1rem, 2.4vw, 1.5rem);
+  margin: 0 auto clamp(2.6rem, 5.5vw, 3.75rem);
+  padding: 0;
+  text-align: left;
+}
+.contact-page__row{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.contact-page__icons{
+  display: inline-flex;
+  gap: .5rem;
+  flex: none;
+}
+/* Sin fondo ni radio propios: el círculo rosa y el icono negro van
+   dentro del SVG (assets/contacto/), así que la insignia es solo la
+   caja que lo dimensiona. */
+.contact-page__badge{
+  display: block;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  transition: transform .3s var(--ease), filter .3s var(--ease);
+}
+.contact-page__badge img{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* El SVG va por <img>, así que el CSS no puede recolorearlo: el hover
+   se resuelve con elevación y un punto más de brillo */
+.contact-page__badge:hover{
+  transform: translateY(-3px) scale(1.06);
+  filter: brightness(1.12);
+}
+.contact-page__link{
+  font-size: var(--fs-lead);
+  color: var(--luz-de-errigal-100);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color .3s var(--ease);
+}
+.contact-page__link:hover{ color: var(--rosa-neon-100); }
+
+.contact-page__foot{ justify-content: center; opacity: .6; }
+
+/* El apilado de icono sobre texto que había aquí para ≤460px se quitó:
+   lo reimponía sobre la regla del bloque móvil de más arriba (misma
+   especificidad, ganaba por ir después en el archivo) y las filas
+   volvían a apilarse aunque quepan de sobra en una línea. */
+
+/* =========================================================
+   Página de estilos (estilos.html)
+   Mismo lenguaje que el resto: fondo oscuro, titular display,
+   prosa con los tokens --desc-*.
+   ========================================================= */
+
+.sg{
+  min-height: calc(100dvh - var(--header-h));
+  background: var(--vacio-profundo-100);
+  color: var(--luz-de-errigal-100);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.sg__head{ margin-bottom: clamp(3rem, 7vw, 5rem); }
+.sg__eyebrow{
+  font-family: var(--display-font);
+  font-size: clamp(.8rem, 1.1vw, .95rem);
+  font-weight: 300;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--rosa-neon-100);
+  margin: 0 0 1rem;
+}
+.sg__title{
+  font-family: var(--display-font);
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: .98;
+  text-transform: uppercase;
+  margin: 0 0 clamp(1.2rem, 2.4vw, 1.8rem);
+}
+.sg__intro{
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--desc-size);
+  line-height: var(--desc-leading);
+  color: var(--desc-on-dark);
+}
+
+.sg__block{
+  padding-block: clamp(2.2rem, 5vw, 3.5rem);
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+.sg__h2{
+  font-family: var(--display-font);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  margin: 0 0 .9rem;
+}
+.sg__note{
+  max-width: 62ch;
+  margin: 0 0 clamp(1.5rem, 3vw, 2.2rem);
+  font-size: var(--desc-size-sm);
+  line-height: var(--desc-leading);
+  color: var(--desc-on-dark);
+  text-align: left;
+}
+
+/* --- Muestras de color --- */
+.sg__swatches{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.sg__swatch{ display: grid; gap: .3rem; }
+.sg__chip{
+  display: block;
+  height: 84px;
+  border-radius: var(--radius);
+  margin-bottom: .5rem;
+}
+/* El blanco sobre negro necesita filo propio o se lee como un hueco */
+.sg__chip--bordered{ box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+.sg__swatch b{ font-size: var(--desc-size-sm); font-weight: 600; }
+.sg__swatch code,
+.sg__scale code,
+.sg__list code{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .78rem;
+  color: var(--rosa-neon-100);
+}
+
+/* --- Tipografía --- */
+.sg__type{
+  padding-block: clamp(1rem, 2vw, 1.4rem);
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.sg__label{
+  display: block;
+  font-size: .78rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+  margin-bottom: .5rem;
+}
+.sg__specimen{
+  font-family: var(--display-font);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0;
+}
+.sg__specimen--body{
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+  text-transform: none;
+}
+
+.sg__scale{
+  width: 100%;
+  margin-top: clamp(1.6rem, 3vw, 2.4rem);
+  border-collapse: collapse;
+  font-size: var(--desc-size-sm);
+  text-align: left;
+}
+.sg__scale caption{ caption-side: top; }
+.sg__scale th,
+.sg__scale td{
+  padding: .7rem .5rem;
+  /* Solo filete inferior, y ninguno en la última: una rejilla completa
+     en una tabla de seis filas pesa más que la información */
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.sg__scale tbody tr:last-child th,
+.sg__scale tbody tr:last-child td{ border-bottom: 0; }
+.sg__scale th{
+  font-weight: 600;
+  font-size: .78rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+}
+.sg__scale td{ color: var(--desc-on-dark); }
+
+/* --- Demos de texto --- */
+.sg__demo{
+  padding: clamp(1.2rem, 2.6vw, 1.8rem);
+  border-radius: var(--radius);
+  background: var(--luz-de-errigal-100);
+  margin-bottom: 1rem;
+}
+.sg__demo--dark{
+  background: var(--vacio-profundo-100);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+}
+.sg__desc-dark,
+.sg__desc-light{
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--desc-size);
+  line-height: var(--desc-leading);
+}
+.sg__desc-dark{ color: var(--desc-on-dark); }
+.sg__desc-dark strong{ font-weight: 600; color: var(--luz-de-errigal-100); }
+.sg__desc-light{ color: var(--desc-on-light); }
+
+/* --- Botones y listas --- */
+.sg__row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: clamp(1.4rem, 3vw, 2rem);
+}
+.sg__list{
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: .7rem;
+  max-width: 68ch;
+  font-size: var(--desc-size-sm);
+  line-height: var(--desc-leading);
+  color: var(--desc-on-dark);
+}
+.sg__list b{ color: var(--luz-de-errigal-100); font-weight: 600; }
+
+.sg__back{ margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.sg__foot{ justify-content: center; opacity: .6; }
+
+/* Móvil de la página de estilos. Va AQUÍ, después de las reglas base
+   de .sg, y no en el bloque de 760px de más arriba: allí quedaba antes
+   que ellas en el archivo y, a igual especificidad, las base ganaban
+   por orden de cascada; las muestras seguían en una sola columna. */
+@media (max-width: 760px){
+  /* Dos por fila: nueve colores en una sola columna eran un scroll
+     larguísimo para lo poco que aporta cada muestra */
+  .sg__swatches{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg__chip{ height: 64px; }
+  .sg__scale{ font-size: .8rem; }
+  .sg__scale th,
+  .sg__scale td{ padding: .6rem .3rem; }
+  .sg__scale code{ font-size: .7rem; }
+  .sg__block{ padding-block: clamp(1.8rem, 6vw, 2.4rem); }
+  .sg__demo{ padding: 1rem; }
+}
+
+/* =========================================================
+   Accesibilidad — movimiento reducido
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .reveal{ opacity: 1; transform: none; }
+}
