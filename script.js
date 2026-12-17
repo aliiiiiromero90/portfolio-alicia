@@ -872,10 +872,45 @@
       // El origen va sobre el titular activo: si se escalara desde el
       // centro de la línea (que mide varios miles de px), el texto se
       // saldría de pantalla al encoger.
-      mark.style.transformOrigin = target.toFixed(1) + 'px 50%';
+      markGoal = { x: x, y: y, s: scale };
+      if (!markNow) {
+        markNow = { x: x, y: y, s: scale };
+        paintMark();
+      }
+      if (!markLoop) markLoop = window.requestAnimationFrame(stepMark);
+    }
+
+    /* La línea de titulares persigue su sitio con un poco de suavizado
+       en vez de saltar a él. El scroll del móvil (y la rueda del ratón)
+       llega a tirones; colocándola de golpe en cada evento, los
+       titulares avanzaban dando saltos. Así se deslizan. */
+    var markNow = null, markGoal = null, markLoop = 0;
+    var MARK_EASE = 0.2;
+
+    function paintMark() {
+      // El origen va sobre el titular activo (ver arriba): sale de la x
+      var origin = window.innerWidth / 2 - markNow.x;
+      mark.style.transformOrigin = origin.toFixed(1) + 'px 50%';
       mark.style.transform =
-        'translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0)' +
-        ' scale(' + scale.toFixed(4) + ')';
+        'translate3d(' + markNow.x.toFixed(1) + 'px, ' + markNow.y.toFixed(1) + 'px, 0)' +
+        ' scale(' + markNow.s.toFixed(4) + ')';
+    }
+
+    function stepMark() {
+      markLoop = 0;
+      var dx = markGoal.x - markNow.x;
+      var dy = markGoal.y - markNow.y;
+      var ds = markGoal.s - markNow.s;
+      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 && Math.abs(ds) < 0.0005) {
+        markNow.x = markGoal.x; markNow.y = markGoal.y; markNow.s = markGoal.s;
+        paintMark();
+        return;
+      }
+      markNow.x += dx * MARK_EASE;
+      markNow.y += dy * MARK_EASE;
+      markNow.s += ds * MARK_EASE;
+      paintMark();
+      markLoop = window.requestAnimationFrame(stepMark);
     }
 
     // El descriptor solo se ve cuando su pieza está prácticamente recta.
@@ -1318,10 +1353,16 @@
                                roja se pinta tal cual debajo. */
     var inkWave = document.getElementById('fx-wave-ink');
     var targets = [];
+    /* En pantallas táctiles, los titulares de "Formación" van sin
+       filtro: son enormes, se mezclan con las fotos que giran en 3D y
+       el filtro, que se encendía y apagaba al hacer scroll, le costaba
+       tanto al móvil que el paso de los titulares iba a saltos. */
+    var touchScreen = window.matchMedia('(pointer: coarse)').matches;
     Array.prototype.forEach.call(document.querySelectorAll('[data-distort]'), function (host) {
       var template = host.getAttribute('data-distort') === 'ink' && inkWave ? inkWave : wave;
       var inner = host.querySelectorAll(SPLIT_SELECTOR);
       var list = inner.length ? Array.prototype.slice.call(inner) : [host];
+      if (touchScreen && host.classList.contains('roto__title')) return;
       list.forEach(function (el) {
         var f = template.cloneNode(true);
         f.id = 'fx-wave-' + targets.length;

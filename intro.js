@@ -150,9 +150,44 @@
      cambiarlas ahí baste */
   mask.src = CONFIG.assets.windowMask;
   portalImage.src = CONFIG.assets.portalImage;
-  portalVideo.src = window.matchMedia('(max-width: 900px)').matches
+  /* El vídeo se descarga ENTERO desde el primer momento, mientras se
+     baja por la ventana de la nave, y solo entonces se le da al
+     <video>. Dejándolo en manos del navegador, la primera visita
+     fallaba: los móviles (Safari sobre todo) apenas precargan, así que
+     al llegar al final del zoom el vídeo no tenía nada que enseñar y
+     la pantalla se quedaba negra. La segunda vez ya estaba en caché y
+     salía bien; pero quien ve el portfolio lo ve una sola vez. */
+  var videoUrl = window.matchMedia('(max-width: 900px)').matches
     ? CONFIG.assets.portalVideoMobile
     : CONFIG.assets.portalVideo;
+  var videoSrcSet = false;
+  var videoWaiters = [];
+
+  function setVideoSrc(src) {
+    if (videoSrcSet) return;
+    videoSrcSet = true;
+    portalVideo.src = src;
+    portalVideo.load();
+    videoWaiters.splice(0).forEach(function (fn) { fn(); });
+  }
+
+  function whenVideoSrc(fn) {
+    if (videoSrcSet) fn();
+    else videoWaiters.push(fn);
+  }
+
+  if (window.fetch && window.URL && URL.createObjectURL) {
+    fetch(videoUrl)
+      .then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.blob();
+      })
+      .then(function (blob) { setVideoSrc(URL.createObjectURL(blob)); })
+      // Si la descarga falla, que lo cargue el navegador como siempre
+      .catch(function () { setVideoSrc(videoUrl); });
+  } else {
+    setVideoSrc(videoUrl);
+  }
 
   gated.forEach(function (el) { el.classList.add('intro-gate'); });
 
@@ -325,11 +360,21 @@
         }, 0);
     }
 
-    portalVideo.addEventListener('playing', reveal);
-    portalVideo.addEventListener('loadeddata', reveal);
-    portalVideo.addEventListener('canplay', reveal);
-    playVideo();
-    reveal();
+    /* Si la descarga aún no ha terminado (conexión muy lenta), la
+       imagen se queda hasta que termine. Pasados 12 s se deja de
+       esperar y el navegador lo reproduce a medida que lo baja. */
+    var giveUp = window.setTimeout(function () { setVideoSrc(videoUrl); }, 12000);
+
+    whenVideoSrc(function () {
+      window.clearTimeout(giveUp);
+      if (run !== introRun) return;
+      portalVideo.addEventListener('playing', reveal);
+      portalVideo.addEventListener('loadeddata', reveal);
+      portalVideo.addEventListener('canplay', reveal);
+      portalVideo.currentTime = 0;
+      playVideo();
+      reveal();
+    });
 
     // El aviso de "baja para atravesar la ventana" solo tiene sentido
     // en la fase 1: en cuanto arranca el vídeo, fuera
@@ -705,7 +750,6 @@
   // El vídeo empieza silenciado para no pelearse con las políticas de
   // autoplay; el sonido se activa en la fase 2
   portalVideo.muted = true;
-  portalVideo.load();
 
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
