@@ -1373,6 +1373,215 @@
       paragraphs.forEach(function (p) { observer.observe(p); });
     });
 
+    /* --- Onda en pantallas táctiles: letra a letra ---
+       Misma onda que el filtro SVG del ordenador, pero hecha moviendo
+       cada letra (transform), que el móvil mueve sin esfuerzo:
+         - el empuje vertical cambia a lo ancho de la pantalla (cada
+           letra sube o baja según su posición x) y la letra se inclina
+           con la pendiente de la onda, así parece que se dobla;
+         - el horizontal cambia a lo alto (cada línea se desliza);
+         - la copia roja es una sombra de texto que se separa con la
+           velocidad, como el desdoble rojo del filtro.
+       Mismas cuentas que el filtro: periodos según la pantalla, fase que
+       corre con el tiempo y amplitud según el tamaño de cada letra. Los
+       titulares que cruzan "Formación" en horizontal se quedan fuera:
+       ya se mueven solos y son enormes. */
+    function initTouchWave(fontsReady) {
+      var hosts = [];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-distort]'), function (host) {
+        if (host.tagName === 'IMG' || host.classList.contains('roto__title')) return;
+        var inner = host.querySelectorAll(SPLIT_SELECTOR);
+        if (inner.length) Array.prototype.push.apply(hosts, inner);
+        else hosts.push(host);
+      });
+      if (!hosts.length) return;
+
+      // Cada palabra en un bloque que no se parte; cada letra, en el suyo
+      function wrapChars(el) {
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          if (!node.textContent.trim()) return;
+          var frag = document.createDocumentFragment();
+          node.textContent.split(/(\s+)/).forEach(function (token) {
+            if (!token) return;
+            if (/^\s+$/.test(token)) { frag.appendChild(document.createTextNode(token)); return; }
+            var word = document.createElement('span');
+            word.className = 'wv-w';
+            Array.from(token).forEach(function (ch) {
+              var c = document.createElement('span');
+              c.className = 'wv-c';
+              c.textContent = ch;
+              word.appendChild(c);
+            });
+            frag.appendChild(word);
+          });
+          node.parentNode.replaceChild(frag, node);
+        });
+      }
+
+      var items = [];
+      var TAU = Math.PI * 2;
+      var periodX = 360, periodY = 1000;
+
+      function prepare() {
+        var w = window.innerWidth, h = window.innerHeight;
+        periodY = h * Math.PI * 2 / 4;
+        periodX = Math.max(360, w * Math.PI * 2 / 20);
+        items = hosts.map(function (el) {
+          // Partir otra vez solo si el reparto en líneas lo ha rehecho
+          if (!el.querySelector('.wv-c')) wrapChars(el);
+          if (!el.classList.contains('wv-ready')) el.classList.add('wv-ready');
+          el.style.textShadow = '';
+          var nodes = el.querySelectorAll('.wv-c');
+          Array.prototype.forEach.call(nodes, function (c) { c.style.transform = ''; });
+          // Todas las medidas después de las escrituras: una sola maquetación
+          var box = el.getBoundingClientRect();
+          var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+          var chars = Array.prototype.map.call(nodes, function (c) {
+            var r = c.getBoundingClientRect();
+            return { el: c, x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top, moved: false };
+          });
+          return {
+            el: el,
+            chars: chars,
+            lines: el.querySelectorAll('.m-line').length,
+            fs: fs,
+            // Misma amplitud que el filtro: `scale` de 8 a 24 según la
+            // letra, y el desplazamiento real es la mitad
+            amp: Math.min(24, Math.max(8, fs * 0.4)) / 2,
+            on: false,
+            inAt: 0
+          };
+        });
+      }
+
+      fontsReady.then(prepare);
+      var lastWidth = window.innerWidth, prepTimer;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === lastWidth) return;   // barra del navegador
+        lastWidth = window.innerWidth;
+        clearTimeout(prepTimer);
+        prepTimer = setTimeout(prepare, 260);   // después del re-split (200 ms)
+      });
+
+      /* Las líneas van dentro de una máscara (para la subida al entrar)
+         que recortaría las letras al ondular. Cuando el texto ya ha
+         subido del todo, la máscara se abre (.wv-free); al salir de
+         pantalla se cierra al instante (el CSS pide también .is-in). */
+      /* Ojo: tocar la clase SOLO si cambia. Quitar una clase que no
+         está también cuenta como cambio para el MutationObserver de
+         abajo, y se llamaban el uno al otro sin fin (la página se
+         colgaba). */
+      function setFree(el, on) {
+        if (el.classList.contains('wv-free') !== on) el.classList.toggle('wv-free', on);
+      }
+      function syncMask(item, now) {
+        var el = item.el;
+        if (!el.classList.contains('is-split')) return;
+        if (!el.classList.contains('is-in')) {
+          item.inAt = 0;
+          setFree(el, false);
+          return;
+        }
+        if (!item.inAt) { item.inAt = now; setFree(el, false); return; }
+        if (now - item.inAt > 1500 + item.lines * 90) setFree(el, true);
+      }
+      // Si la línea vuelve a esconderse y a entrar sin scroll de por medio
+      var mo = new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          items.forEach(function (item) {
+            if (item.el === m.target && !item.el.classList.contains('is-in')) {
+              item.inAt = 0;
+              setFree(item.el, false);
+            }
+          });
+        });
+      });
+      hosts.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+
+      function rest(item) {
+        if (!item.on) return;
+        item.on = false;
+        item.el.style.textShadow = '';
+        item.chars.forEach(function (c) {
+          if (c.moved) { c.moved = false; c.el.style.transform = ''; }
+        });
+      }
+
+      var lastY = window.scrollY, pool = 0, velocity = 0, running = false;
+      var start = performance.now();
+
+      function tick(now) {
+        var y = window.scrollY;
+        var raw = y - lastY;
+        lastY = y;
+        // Misma inercia y mismo freno que la onda del ordenador
+        pool = pool * 0.94 + raw;
+        var target = Math.max(-90, Math.min(90, pool * 0.08));
+        velocity += (target - velocity) * 0.15;
+        var amount = Math.tanh(velocity / 10);
+        var active = Math.abs(velocity) > 0.4;
+
+        var time = (now - start) / 1000;
+        var phaseY = time * periodY / TAU;
+        var phaseX = time * 0.8 * periodX / TAU;
+        var h = window.innerHeight;
+
+        // Lecturas primero, escrituras después
+        var rects = items.map(function (item) { return item.el.getBoundingClientRect(); });
+        items.forEach(function (item, i) {
+          var r = rects[i];
+          syncMask(item, now);
+          var visible = active && r.bottom > -40 && r.top < h + 40;
+          if (!visible) { rest(item); return; }
+          item.on = true;
+
+          var a = amount * item.amp;
+          item.el.style.textShadow = '0 ' + (amount * 0.06 * item.fs).toFixed(2) + 'px 0 #fd0000';
+
+          /* Medido a 375 px con el manifiesto en pantalla (~450 letras):
+             así, ~3 ms por fotograma; con las mismas cuentas en CSS
+             (sin() y var() en cada letra) eran ~5,5 ms. Y solo se mueven
+             las letras que se ven: un párrafo largo puede tener la
+             mitad fuera de pantalla. */
+          var kx = TAU / periodX, ky = TAU / periodY;
+          var slope = a * kx;
+          item.chars.forEach(function (c) {
+            var cy = r.top + c.y;
+            if (cy < -60 || cy > h + 60) {
+              if (c.moved) { c.moved = false; c.el.style.transform = ''; }
+              return;
+            }
+            var px = (r.left + c.x + phaseX) * kx;
+            var dy = Math.sin(px) * a;
+            var dx = Math.sin((cy + phaseY) * ky) * a;
+            // Inclinación = pendiente de la onda en esa letra
+            var tilt = Math.atan(Math.cos(px) * slope) * 57.2958;
+            c.moved = true;
+            c.el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) +
+              'px) skewY(' + tilt.toFixed(1) + 'deg)';
+          });
+        });
+
+        if (Math.abs(velocity) > 0.05 || Math.abs(pool) > 0.5 || raw !== 0) {
+          requestAnimationFrame(tick);
+        } else {
+          pool = 0;
+          velocity = 0;
+          items.forEach(rest);
+          running = false;
+        }
+      }
+
+      window.addEventListener('scroll', function () {
+        if (running || !items.length) return;
+        running = true;
+        requestAnimationFrame(tick);
+      }, { passive: true });
+    }
+
     // --- Onda según la velocidad del scroll ---
     var wave = document.getElementById('fx-wave');
     if (!wave) return;
@@ -1392,11 +1601,14 @@
                                roja se pinta tal cual debajo. */
     var inkWave = document.getElementById('fx-wave-ink');
     var targets = [];
-    /* En pantallas táctiles, sin onda en ningún texto. El filtro SVG se
-       calcula sin tarjeta gráfica en cada fotograma de scroll; en iPhone
-       (Safari y Chrome usan allí el mismo motor) además recorta el texto
-       filtrado, y era lo que hacía que la web se trabara y se cortara. */
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    /* En pantallas táctiles, la onda va por letras (initTouchWave) y no
+       con el filtro SVG: el filtro se recalcula sin tarjeta gráfica en
+       cada fotograma de scroll, y en iPhone (Safari y Chrome usan allí
+       el mismo motor) además recortaba el texto y trababa la web. */
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      initTouchWave(fontsReady);
+      return;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('[data-distort]'), function (host) {
       var template = host.getAttribute('data-distort') === 'ink' && inkWave ? inkWave : wave;
       var inner = host.querySelectorAll(SPLIT_SELECTOR);

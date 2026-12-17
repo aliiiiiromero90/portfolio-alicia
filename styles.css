@@ -968,6 +968,16 @@ body.intro-locked{
 }
 .is-split.is-in .m-line__in{ transform: none; }
 
+/* Onda letra a letra en pantallas táctiles (initTouchWave en
+   script.js): cada palabra en un bloque que no se parte y cada letra en
+   el suyo, para poder moverla. Las líneas ya repartidas no se vuelven a
+   partir. Con el texto ya subido, la máscara de la línea se abre para
+   que la onda no corte las letras. */
+.wv-w{ display: inline-block; white-space: nowrap; }
+.wv-c{ display: inline-block; }
+.wv-ready .m-line__in{ white-space: nowrap; }
+.wv-free.is-in .m-line{ overflow: visible; }
+
 /* Mucho aire debajo a propósito: la siguiente sección sube y tapa
    el hero empezando por abajo, así que con poco margen el botón
    quedaba cubierto justo cuando aparecía y nadie llegaba a verlo. */
