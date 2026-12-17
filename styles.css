@@ -387,6 +387,8 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 }
 /* En rosa claro, como los demás botones (Saber más, ¿Hablamos?...) */
 .replay-chip.nav__replay{
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background: var(--rosa-neon-100);
   border-color: var(--rosa-neon-100);
   color: var(--vacio-profundo-100);
@@ -403,6 +405,9 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
    de fondo oscuro translúcido, rosa neón que vira a violeta. Doble
    clase para no depender del orden de la cascada. */
 .replay-chip.replay-chip--cta{
+  /* Fondo opaco: el desenfoque de detrás no se ve y solo gasta */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background: var(--rosa-neon-100);
   border-color: var(--rosa-neon-100);
   color: var(--vacio-profundo-100);
@@ -480,9 +485,10 @@ body.intro-locked{
   /* Siempre oscuro, también sobre las secciones blancas: el fondo
      oscuro de la web casi opaco, con desenfoque para lo poco que se
      transparenta. */
+  /* Sin desenfoque: con el fondo casi opaco no se notaba, y en el
+     móvil obligaba a recalcular lo que pasa por debajo en cada
+     fotograma de scroll */
   background: rgba(33, 39, 32, .94);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 1px 0 rgba(255,255,255,.08);
 }
 
@@ -654,35 +660,6 @@ body.intro-locked{
   background: rgba(255, 255, 255, .06);
 }
 
-/* =========================================================
-   Botones
-   ========================================================= */
-
-.btn{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .6rem;
-  padding: .7rem 1.4rem;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--luz-de-errigal-100);
-  font-family: var(--text-font);
-  font-stretch: 75%;
-  font-weight: 500;
-  font-size: var(--fs-body);
-  line-height: 1.2;
-  transition: transform .3s var(--ease), background .3s var(--ease), box-shadow .3s var(--ease);
-}
-.btn:hover{
-  background: var(--violeta-andromeda-200);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(173,0,255,.28);
-}
-.btn:active{ transform: translateY(-1px); }
-
-.btn--lg{ font-size: clamp(1rem, 1.3vw, 1.4rem); padding: .8rem 1.6rem; }
-.btn--underline{ text-decoration: underline; text-underline-offset: 3px; }
 
 /* =========================================================
    Hero
@@ -919,19 +896,6 @@ body.intro-locked{
   white-space: nowrap;
 }
 
-.hero__text{
-  /* Más ancho que un párrafo de lectura habitual (65-75ch): a
-     propósito, para que el bloque quede bajo, no alto, y quepa
-     entero bajo el pliegue. Es lo único que se sale del patrón
-     común, y por una razón de layout, no de estilo. */
-  max-width: 80ch;
-  margin-inline: auto;
-  font-size: var(--desc-size);
-  color: var(--desc-on-dark);
-  line-height: var(--desc-leading);
-  margin-bottom: clamp(1.1rem, 2vw, 1.6rem);
-}
-.hero__text strong{ font-weight: 600; color: var(--luz-de-errigal-100); }
 
 /* --- Manifiesto: el texto de presentación, en grande ---
    Tres párrafos en la display condensada, al estilo del demo de
@@ -1013,12 +977,6 @@ body.intro-locked{
   .m-line__in{ transform: none; transition: none; }
 }
 
-/* =========================================================
-   Secciones con fondo alterno
-   ========================================================= */
-
-.section--mist{ background: var(--bg-alt); }
-
 /* ---------------------------------------------------------
    Scroll apilado: cada sección se queda fija y la siguiente
    se superpone encima. El `top` lo calcula script.js según
@@ -1034,7 +992,6 @@ body.intro-locked{
   /* fondo opaco obligatorio: es lo que tapa la sección anterior */
   background-color: var(--bg);
 }
-.stack-section.section--mist{ background-color: var(--bg-alt); }
 
 /* Sombra proyectada hacia arriba: la sección entrante parece
    flotar sobre la que está fija detrás */
@@ -1126,14 +1083,6 @@ body.intro-locked{
   flex-direction: column;
   justify-content: center;
   gap: .6rem;
-}
-.works__index{
-  font-family: var(--display-font);
-  font-size: clamp(.8rem, 1.1vw, .95rem);
-  font-weight: 300;
-  letter-spacing: .3em;
-  color: var(--rosa-neon-100);
-  margin: 0;
 }
 .works__name{
   font-family: var(--display-font);
@@ -1610,7 +1559,6 @@ body.intro-locked{
   height: 100%;
   background: #232323;
   border: 1px solid rgba(255, 255, 255, .2);
-  transform-style: preserve-3d;
   will-change: transform;
 }
 .roto__box img{
@@ -1824,31 +1772,6 @@ body.intro-locked{
 }
 
 /* =========================================================
-   Placeholders (imágenes pendientes)
-   ========================================================= */
-
-.ph{
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 1.5rem;
-  background:
-    repeating-linear-gradient(45deg,
-      rgba(255,106,190,.08) 0 12px,
-      rgba(151,71,255,.08) 12px 24px);
-  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
-  border-radius: var(--radius);
-}
-.ph__label{
-  font-size: var(--fs-small);
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
-.ph__label em{ font-style: normal; opacity: .7; font-size: .85em; }
-
-/* =========================================================
    Footer
    ========================================================= */
 
@@ -1910,9 +1833,6 @@ body.intro-locked{
    ========================================================= */
 
 @media (max-width: 1100px){
-  .works__grid{ grid-template-columns: 1fr; }
-  .works__right{ order: -1; }
-
   .timeline{ grid-template-columns: repeat(3, minmax(0,1fr)); }
   .timeline::before{ display: none; }
 }
@@ -2050,14 +1970,6 @@ body.intro-locked{
    centrado. Las insignias de contacto reinterpretan en claro-sobre-
    oscuro el boceto que pasó Alicia (círculos negros sobre fondo claro).
    ========================================================= */
-
-.contact-page__brand{
-  font-family: var(--display-font);
-  font-weight: 800;
-  letter-spacing: .02em;
-  font-size: clamp(.85rem, 1.4vw, 1rem);
-  text-transform: uppercase;
-}
 
 .contact-page{
   min-height: calc(100dvh - var(--header-h));

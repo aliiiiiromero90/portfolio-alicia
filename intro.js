@@ -418,9 +418,17 @@
     waitForVideoEnd(introRun);
   }
 
+  // Al salir de la intro se van los dos botones flotantes: el de
+  // saltar y, si salió, el de sonido (si no, se quedaba encima de la
+  // web cuando el vídeo había ido en silencio)
   function hideSkip() {
+    window.clearTimeout(noAutoplay);
     skipBtn.classList.remove('is-visible');
-    window.setTimeout(function () { skipBtn.hidden = true; }, 500);
+    soundBtn.classList.remove('is-visible');
+    window.setTimeout(function () {
+      skipBtn.hidden = true;
+      soundBtn.hidden = true;
+    }, 500);
   }
 
   function waitForVideoEnd(runId) {
@@ -535,12 +543,13 @@
   }
 
   /* El navegador puede rechazar el play() con sonido si no ha habido
-     un gesto previo. Antes, en ese caso, se reproducía igual pero en
-     silencio: con un vídeo de 10s, para cuando alguien encontraba y
-     pulsaba el botón de sonido ya se había perdido la mitad. Ahora se
-     queda parado en el primer fotograma (coincide con la imagen del
-     fundido, así que no se nota el parón) hasta que el clic active
-     sonido y reproducción a la vez — nadie se pierde ni un segundo. */
+     un toque previo. En iPhone (Safari y Chrome, que allí usa el mismo
+     motor) pasa SIEMPRE: bajar con el dedo no cuenta como toque.
+     Antes el vídeo se quedaba parado esperando al botón de sonido, y en
+     iPhone eso era la web congelada (o en negro, porque un vídeo que
+     nunca ha arrancado se pinta negro). Ahora, si no deja con sonido,
+     arranca en silencio (eso sí lo permite) y el botón activa el
+     sonido sin cortar nada. */
   function playVideo() {
     portalVideo.muted = false;
 
@@ -549,17 +558,43 @@
     if (!attempt || typeof attempt.then !== 'function') return;
 
     attempt.catch(function () {
-      portalVideo.pause();
-      portalVideo.currentTime = 0;
+      portalVideo.muted = true;
+      showSoundBtn();
 
-      soundBtn.hidden = false;
-      requestAnimationFrame(function () { soundBtn.classList.add('is-visible'); });
+      var silent = portalVideo.play();
+      if (!silent || typeof silent.then !== 'function') return;
+
+      /* Ni en silencio (iPhone en modo ahorro de batería bloquea todo
+         vídeo automático): se queda la imagen con el botón para verlo,
+         y si en unos segundos nadie lo pulsa, se entra al portfolio.
+         La web nunca se queda bloqueada. */
+      silent.catch(function () {
+        noAutoplay = window.setTimeout(function () {
+          if (portalVideo.paused && finishNow) finishNow();
+        }, 6000);
+      });
     });
   }
 
+  var noAutoplay = 0;
+
+  function showSoundBtn() {
+    soundBtn.hidden = false;
+    requestAnimationFrame(function () { soundBtn.classList.add('is-visible'); });
+  }
+
   soundBtn.addEventListener('click', function () {
+    window.clearTimeout(noAutoplay);
     portalVideo.muted = false;
-    portalVideo.play();
+    var withSound = portalVideo.play();
+    // Si aun así no deja con sonido, que siga en silencio, sin pararse
+    if (withSound && typeof withSound.catch === 'function') {
+      withSound.catch(function () {
+        portalVideo.muted = true;
+        var again = portalVideo.play();
+        if (again && typeof again.catch === 'function') again.catch(function () {});
+      });
+    }
     soundBtn.classList.remove('is-visible');
     window.setTimeout(function () { soundBtn.hidden = true; }, 500);
   });

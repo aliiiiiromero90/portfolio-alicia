@@ -1392,16 +1392,15 @@
                                roja se pinta tal cual debajo. */
     var inkWave = document.getElementById('fx-wave-ink');
     var targets = [];
-    /* En pantallas táctiles, los titulares de "Formación" van sin
-       filtro: son enormes, se mezclan con las fotos que giran en 3D y
-       el filtro, que se encendía y apagaba al hacer scroll, le costaba
-       tanto al móvil que el paso de los titulares iba a saltos. */
-    var touchScreen = window.matchMedia('(pointer: coarse)').matches;
+    /* En pantallas táctiles, sin onda en ningún texto. El filtro SVG se
+       calcula sin tarjeta gráfica en cada fotograma de scroll; en iPhone
+       (Safari y Chrome usan allí el mismo motor) además recorta el texto
+       filtrado, y era lo que hacía que la web se trabara y se cortara. */
+    if (window.matchMedia('(pointer: coarse)').matches) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-distort]'), function (host) {
       var template = host.getAttribute('data-distort') === 'ink' && inkWave ? inkWave : wave;
       var inner = host.querySelectorAll(SPLIT_SELECTOR);
       var list = inner.length ? Array.prototype.slice.call(inner) : [host];
-      if (touchScreen && host.classList.contains('roto__title')) return;
       list.forEach(function (el) {
         var f = template.cloneNode(true);
         f.id = 'fx-wave-' + targets.length;
