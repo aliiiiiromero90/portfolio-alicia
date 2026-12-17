@@ -36,7 +36,9 @@
   --accent:    var(--rosa-quasar-100);
 
   /* --- Tipografía --- */
-  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Sin Poppins: todo lo que no es titular va en la Archivo condensada
+     (el ancho al 75% lo pone el body con font-stretch) */
+  --font: 'Archivo', 'Archivo Narrow', 'Arial Narrow', sans-serif;
 
   /* Grotesca condensada de la galería 3D, promovida a global para
      reutilizarla en los títulos de sección.
@@ -140,6 +142,7 @@ html{
 body{
   margin: 0;
   font-family: var(--font);
+  font-stretch: 75%;
   font-size: var(--fs-body);
   font-weight: 400;
   line-height: 1.55;
@@ -1412,7 +1415,7 @@ body.intro-locked{
    quedaba en un rótulo que no se veía. */
 .roto__heading{
   font-family: var(--display-font);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   line-height: .96;
   letter-spacing: 0;
@@ -1421,10 +1424,9 @@ body.intro-locked{
   text-wrap: balance;
   margin: 0;
 }
-/* Dos rosas, uno por palabra clave: el quasar, más intenso, y el neón,
-   más claro (antes el primero era morado) */
-.roto__heading-accent{ color: var(--rosa-quasar-100); }
-.roto__heading-pink{ color: var(--rosa-neon-100); }
+/* Mismos colores que "Mi experiencia profesional": la primera línea
+   en el color del texto (aquí claro, por el fondo oscuro) y la segunda
+   en el rosa de acento (.pink) */
 
 /* --- Galaxia ---
    Mismo truco que la viñeta: sticky con alto de pantalla y margen
@@ -1892,11 +1894,11 @@ body.intro-locked{
   stroke-width: 2;
 }
 .social__icon .social__dot{ fill: currentColor; stroke: none; }
-.social__handle{ text-decoration: underline; text-underline-offset: 3px; }
+.social__handle{ text-decoration: underline; text-underline-offset: 3px; font-size: var(--text-desc-sm); }
 .social:hover{ color: var(--rosa-quasar-100); }
 
 .contact{ display: flex; gap: clamp(1rem, 3vw, 3.5rem); flex-wrap: wrap; }
-.contact__link{ transition: color .3s var(--ease); }
+.contact__link{ transition: color .3s var(--ease); font-size: var(--text-desc-sm); }
 .contact__link:hover{ color: var(--rosa-quasar-100); }
 
 /* =========================================================
@@ -2126,7 +2128,9 @@ body.intro-locked{
 .contact-page__text{
   max-width: 62ch;
   margin: 0 auto clamp(2.6rem, 5.5vw, 3.75rem);
-  font-size: var(--desc-size);
+  /* Al tamaño de los demás textos descriptivos: la condensada, más
+     estrecha que la Poppins de antes, a 15 px se quedaba pequeña */
+  font-size: var(--text-desc);
   color: var(--desc-on-dark);
   line-height: var(--desc-leading);
 }
@@ -2174,7 +2178,7 @@ body.intro-locked{
   filter: brightness(1.12);
 }
 .contact-page__link{
-  font-size: var(--fs-lead);
+  font-size: var(--text-desc);
   color: var(--luz-de-errigal-100);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -2566,12 +2570,6 @@ body.intro-locked{
   font-size: clamp(1.8rem, 4vw, 2.8rem);
   text-transform: lowercase;
 }
-.sg__specimen--body{
-  font-family: var(--font);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 3.4vw, 2.4rem);
-  text-transform: none;
-}
 
 .sg__scale{
   width: 100%;
@@ -2681,10 +2679,16 @@ body.intro-locked{
 }
 
 
-/* Menú en móvil estrecho: con el desplegable "mis trabajos" el menú no
-   cabía en una línea. El botón de la intro se queda en el icono ↺
-   (lleva aria-label "Ver intro"). */
+/* Menú en móvil estrecho: el botón de la intro va solo con el texto
+   "Ver intro", sin el icono ↺, para que quepa en la línea del menú. */
 @media (max-width: 520px){
+  .nav{ gap: .6rem; font-size: .95rem; }
+  .nav__replay-icon{ display: none; }
+  .nav__replay{ padding-inline: .6em; }
+}
+/* Pantallas muy estrechas (móviles de 360px o menos): ahí el texto ya
+   no cabe y vuelve el icono solo */
+@media (max-width: 370px){
+  .nav__replay-icon{ display: inline; }
   .nav__replay-text{ display: none; }
-  .nav__replay{ padding-inline: .7em; }
 }
