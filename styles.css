@@ -1248,12 +1248,19 @@ body.intro-locked{
   .works__sticky{
     order: -1;
     position: sticky;
-    top: calc(var(--header-h) + .5rem);
+    /* Pegado justo al borde de la cabecera, sin hueco: con el medio
+       rem de antes quedaba una franja de 8px por la que asomaba el
+       texto de las fichas al subir. El aire va dentro, como relleno. */
+    top: var(--header-h);
     height: auto;
     z-index: 3;
     /* Tapa el texto que va pasando por detrás al subir */
     background: var(--bg);
+    padding-top: .5rem;
     padding-bottom: .75rem;
+    /* Y también por detrás de la cabecera, que es translúcida: sin
+       esto el texto se transparentaba a través de ella */
+    box-shadow: 0 calc(var(--header-h) * -1) 0 var(--bg);
   }
   /* Recorrido por ficha. Sin esto quedaban en ~240px de alto contra una
      pantalla de 812: cada una completaba su transición enseguida y las

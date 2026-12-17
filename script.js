@@ -7,6 +7,21 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* Alto de pantalla que no cambia al aparecer y desaparecer la barra
+     del navegador en móvil (eso daba saltos en lo que va con el
+     scroll). En táctil solo se actualiza si cambia el ancho. */
+  var stableViewH = (function () {
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    var w = window.innerWidth, h = window.innerHeight;
+    return function () {
+      if (!touch || window.innerWidth !== w) {
+        w = window.innerWidth;
+        h = window.innerHeight;
+      }
+      return h;
+    };
+  })();
+
   /* -------------------------------------------------------
      1. Rotador de titular ("diseñadora gráfica" → ...)
      ------------------------------------------------------- */
@@ -282,7 +297,7 @@
     }
 
     function frame() {
-      var viewportH = window.innerHeight;
+      var viewportH = stableViewH();
 
       panels.forEach(function (panel, i) {
         // La última imagen no se recorta nunca: es el fondo del stack
@@ -634,6 +649,22 @@
 
     if (reduceMotion) return;
 
+    /* Alto de pantalla estable, como en el scroll apilado: en móvil la
+       barra del navegador cambia el alto de la ventana al hacer scroll,
+       el centro de la pantalla se movía 40px de golpe y la línea de
+       titulares y las piezas daban un salto. En táctil solo se vuelve a
+       medir al cambiar el ancho (girar el móvil). */
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    var stableW = window.innerWidth;
+    var stableH = window.innerHeight;
+    function viewH() {
+      if (!touch || window.innerWidth !== stableW) {
+        stableW = window.innerWidth;
+        stableH = window.innerHeight;
+      }
+      return stableH;
+    }
+
     // Giro de partida de cada pieza. Aleatorio pero determinista:
     // el mismo índice da siempre el mismo valor, así no cambia
     // entre recargas ni al redimensionar.
@@ -691,7 +722,7 @@
     }
 
     function frame() {
-      var viewportH = window.innerHeight;
+      var viewportH = viewH();
       var viewportCenter = viewportH / 2;
 
       // Índice continuo: 2 = la tercera pieza está recta y centrada,
@@ -835,7 +866,7 @@
 
       // 0.28 y no 0.355: acaba centrado sobre el 22% de la pantalla en
       // vez del 14%, que lo dejaba pegado al borde superior sin aire.
-      var y = -eased * window.innerHeight * 0.28;
+      var y = -eased * viewH() * 0.28;
       var scale = 1 - eased * 0.6;
 
       // El origen va sobre el titular activo: si se escalara desde el
@@ -928,8 +959,18 @@
       return;
     }
 
+    /* Alto de pantalla estable. En móvil la barra del navegador se
+       esconde y reaparece al hacer scroll, y cada vez cambia el alto de
+       la ventana: recalcular el `top` en ese momento movía de golpe la
+       sección que estaba fija (los saltos de "Mi formación"). En
+       pantallas táctiles solo se vuelve a medir si cambia el ancho
+       (girar el móvil); en ordenador, siempre. */
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    var lastWidth = window.innerWidth;
+    var stableH = window.innerHeight;
+
     function layout() {
-      var viewportH = window.innerHeight;
+      var viewportH = stableH;
 
       sections.forEach(function (section) {
         // Un `top` negativo solo es seguro en sticky. Si el CSS ha
@@ -947,6 +988,9 @@
 
     var resizeTimer;
     window.addEventListener('resize', function () {
+      if (touch && window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      stableH = window.innerHeight;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(layout, 150);
     });

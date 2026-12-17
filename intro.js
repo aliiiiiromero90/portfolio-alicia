@@ -19,8 +19,11 @@
     /* --- Assets --- */
     assets: {
       windowMask:  'assets/Cabecera/window-mask.png',
-      portalImage: 'assets/Cabecera/portal-image.png',
-      portalVideo: 'assets/Cabecera/portal-video.mp4'
+      portalImage: 'assets/Cabecera/portal-image.jpg',
+      portalVideo: 'assets/Cabecera/portal-video.mp4',
+      /* En móvil, la versión a 720p: pesa un 40% menos (8 MB y no 14),
+         así que llega a tiempo con datos móviles */
+      portalVideoMobile: 'assets/Cabecera/portal-video-720.mp4'
     },
 
     /* --- Centro de la ventana circular ---
@@ -138,11 +141,18 @@
 
   gsap.registerPlugin(ScrollTrigger);
 
+  // En móvil la barra del navegador aparece y desaparece al hacer
+  // scroll, y eso cuenta como cambio de tamaño: sin esto ScrollTrigger
+  // lo recalculaba todo a cada momento y la página daba saltos
+  ScrollTrigger.config({ ignoreMobileResize: true });
+
   /* Las fuentes de los assets salen de CONFIG, no del HTML, para que
      cambiarlas ahí baste */
   mask.src = CONFIG.assets.windowMask;
   portalImage.src = CONFIG.assets.portalImage;
-  portalVideo.src = CONFIG.assets.portalVideo;
+  portalVideo.src = window.matchMedia('(max-width: 900px)').matches
+    ? CONFIG.assets.portalVideoMobile
+    : CONFIG.assets.portalVideo;
 
   gated.forEach(function (el) { el.classList.add('intro-gate'); });
 
@@ -283,18 +293,43 @@
 
     portalVideo.currentTime = 0;
 
-    gsap.timeline()
-      .to(portalImage, {
-        opacity: 0,
-        duration: CONFIG.crossfadeDuration,
-        ease: 'power1.inOut'
-      }, 0)
-      .to(portalVideo, {
-        opacity: 1,
-        duration: CONFIG.crossfadeDuration,
-        ease: 'power1.inOut',
-        onStart: playVideo
-      }, 0);
+    /* El vídeo arranca ya, pero sigue invisible debajo de la imagen
+       hasta que de verdad tiene fotogramas que enseñar. Antes el
+       fundido empezaba a la vez que el play(): con el vídeo aún sin
+       cargar (datos móviles, o Safari en iPhone, que apenas precarga)
+       se fundía a un vídeo vacío y la pantalla se quedaba negra. La
+       imagen es el primer fotograma del vídeo, así que la espera no se
+       nota: el paisaje sigue ahí hasta que el vídeo puede tomar el
+       relevo. */
+    var run = introRun;
+    var revealed = false;
+
+    function reveal() {
+      if (revealed || run !== introRun) return;
+      if (portalVideo.readyState < 2) return;   // aún sin fotograma
+      revealed = true;
+      portalVideo.removeEventListener('playing', reveal);
+      portalVideo.removeEventListener('loadeddata', reveal);
+      portalVideo.removeEventListener('canplay', reveal);
+
+      gsap.timeline()
+        .to(portalImage, {
+          opacity: 0,
+          duration: CONFIG.crossfadeDuration,
+          ease: 'power1.inOut'
+        }, 0)
+        .to(portalVideo, {
+          opacity: 1,
+          duration: CONFIG.crossfadeDuration,
+          ease: 'power1.inOut'
+        }, 0);
+    }
+
+    portalVideo.addEventListener('playing', reveal);
+    portalVideo.addEventListener('loadeddata', reveal);
+    portalVideo.addEventListener('canplay', reveal);
+    playVideo();
+    reveal();
 
     // El aviso de "baja para atravesar la ventana" solo tiene sentido
     // en la fase 1: en cuanto arranca el vídeo, fuera

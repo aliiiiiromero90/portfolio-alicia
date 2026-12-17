@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5,300;62.5,800;75,400;75,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=71">
+<link rel="stylesheet" href="styles.css?v=73">
 <script>
   /* Va aquí, en el <head>, y no en intro.js: ScrollTrigger guarda el
      valor de history.scrollRestoration cuando arranca y lo restaura
@@ -79,11 +79,14 @@
       <!-- Detrás: lo que se ve por el ojo de buey -->
       <div class="intro__portal">
         <img class="intro__portal-media" id="intro-portal-image"
-             src="assets/Cabecera/portal-image.png"
+             src="assets/Cabecera/portal-image.jpg"
              alt="Paisaje alienígena de playa rosa bajo un cielo con planetas" />
 
+        <!-- Sin src: lo pone intro.js, que elige la versión ligera en
+             móvil. El póster es el primer fotograma, así nunca se ve negro
+             mientras carga. -->
         <video class="intro__portal-media intro__portal-media--video" id="intro-portal-video"
-               src="assets/Cabecera/portal-video.mp4"
+               poster="assets/Cabecera/portal-image.jpg"
                playsinline preload="auto"></video>
       </div>
 
@@ -579,8 +582,8 @@
 
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
-<script src="intro.js?v=71"></script>
+<script src="intro.js?v=73"></script>
 <script src="galaxy.js"></script>
-<script src="script.js?v=71"></script>
+<script src="script.js?v=73"></script>
 </body>
 </html>
