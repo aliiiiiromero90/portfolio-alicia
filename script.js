@@ -457,17 +457,8 @@
 
     function update() {
       if (header) {
+        // El menú va siempre oscuro: solo cambia al despegarse de arriba
         header.classList.toggle('is-stuck', window.scrollY > 8);
-
-        /* Sobre las secciones blancas (Mis trabajos, Experiencia) el
-           velo oscuro del header se veía como una franja gris sucia.
-           Se mira qué sección hay justo debajo de la barra y, si es
-           clara, el header pasa a su versión clara (.on-light). */
-        var probeY = header.offsetHeight / 2;
-        var below = document.elementsFromPoint(window.innerWidth / 2, probeY)
-          .filter(function (el) { return !header.contains(el); })[0];
-        var section = below && below.closest('section, footer');
-        header.classList.toggle('on-light', !!(section && section.matches('.works, .exp')));
       }
 
       if (sections.length) {
