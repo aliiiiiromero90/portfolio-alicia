@@ -317,17 +317,15 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--luz-de-errigal-100);
-  /* Humane, como toda la web. Con lo estrecha que es, a tamaño de
-     botón normal no se lee: va bastante más grande (28 px a 1440) */
-  font-family: var(--display-font);
-  /* En minúscula la letra se ve más pequeña (x de 0.58 frente a
-     mayúscula de 0.70): +20% para que se lea igual que antes */
-  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
-  font-weight: 400;
-  letter-spacing: .03em;
-  line-height: 1;
-  /* En minúsculas: Humane tiene minúsculas propias, con la x alta */
-  text-transform: lowercase;
+  /* La condensada de los textos descriptivos, como el menú. El texto
+     va escrito con la primera letra en mayúscula en el HTML */
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: .02em;
+  line-height: 1.1;
+  text-transform: none;
   cursor: pointer;
   transition: opacity .5s var(--ease), background .3s var(--ease),
               border-color .3s var(--ease), color .3s var(--ease);
@@ -380,8 +378,8 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 /* Algo más compacto que los demás (va en la cabecera), pero con
    espacio de seguridad en em para que el texto no toque el borde */
 .nav__replay{
-  font-size: clamp(1.4rem, 1.95vw, 1.75rem);   /* 28 px a 1440: cabe en la cabecera de 72 px */
-  padding-block: .38em;
+  font-size: inherit;   /* el mismo tamaño que el resto del menú */
+  padding-block: .45em;
   padding-inline: 1.1em;
 }
 
@@ -555,10 +553,12 @@ body.intro-locked{
   display: flex;
   align-items: center;
   gap: clamp(1.25rem, 2.6vw, 2.9rem);
-  /* El menú también en Humane, en minúsculas como los botones */
-  font-family: var(--display-font);
-  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-  letter-spacing: .03em;
+  /* El menú en la condensada de los textos descriptivos, en minúscula */
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: .02em;
   text-transform: lowercase;
 }
 
@@ -671,6 +671,9 @@ body.intro-locked{
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--luz-de-errigal-100);
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-weight: 500;
   font-size: var(--fs-body);
   line-height: 1.2;
   transition: transform .3s var(--ease), background .3s var(--ease), box-shadow .3s var(--ease);
@@ -1953,7 +1956,7 @@ body.intro-locked{
   :root{ --fs-display: clamp(2.1rem, 10vw, 3rem); }
 
   .timeline{ grid-template-columns: 1fr; }
-  .nav{ gap: 1rem; font-size: 1.6rem; }
+  .nav{ gap: .85rem; font-size: 1.05rem; }
   .nav__link, .nav__replay{ white-space: nowrap; }
 
   .avatar-follow{ max-width: 104px; }
@@ -2277,10 +2280,11 @@ body.intro-locked{
   display: inline-block;
   margin-top: .35rem;
   padding-block: .1rem;
-  font-family: var(--display-font);
-  font-size: clamp(1.45rem, 2vw, 1.8rem);
-  letter-spacing: .03em;
-  text-transform: lowercase;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: .02em;
   color: var(--rosa-neon-100);
 }
 .uxcard__cta::after{
@@ -2327,10 +2331,11 @@ body.intro-locked{
   padding: .1rem 0;
   border: 0;
   background: none;
-  font-family: var(--display-font);
-  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-  letter-spacing: .03em;
-  text-transform: lowercase;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: .02em;
   color: var(--luz-de-errigal-100);
   cursor: pointer;
   transition: color .25s var(--ease);
@@ -2535,9 +2540,11 @@ body.intro-locked{
   margin: 0;
 }
 .sg__specimen--ui{
-  font-weight: 400;
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  letter-spacing: .03em;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  letter-spacing: .02em;
   text-transform: lowercase;
 }
 .sg__specimen--text{
