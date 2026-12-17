@@ -848,20 +848,54 @@
       return lastGap ? last + (-centers[last] / lastGap) : last;
     }
 
+    /* Centro del titular para un índice fraccionario. Antes era una
+       recta entre cada par de titulares: como unos son más largos que
+       otros, la velocidad de la línea cambiaba de golpe cada vez que una
+       foto pasaba por el centro, y el desplazamiento se notaba a
+       trompicones. Ahora es una curva suave que pasa por los mismos
+       puntos (interpolación cúbica monótona): la velocidad cambia poco
+       a poco y cada titular sigue quedando centrado con su foto. */
+    function smoothCenter(index) {
+      var y = titleCenters;
+      var n = y.length;
+      if (n < 2) return y[0] || 0;
+      var last = n - 1;
+
+      // Pendientes en cada titular (Fritsch–Carlson, paso 1)
+      var d = [], m = [];
+      for (var k = 0; k < last; k++) d.push(y[k + 1] - y[k]);
+      m[0] = d[0];
+      // Pendiente 0 en el último: la línea frena suavemente hasta
+      // posarse en "Hay más ahí fuera", donde se queda durante el
+      // cierre, en vez de pararse en seco
+      m[last] = 0;
+      for (var j = 1; j < last; j++) {
+        m[j] = d[j - 1] * d[j] <= 0 ? 0 : (d[j - 1] + d[j]) / 2;
+      }
+      for (var q = 0; q < last; q++) {
+        if (!d[q]) { m[q] = m[q + 1] = 0; continue; }
+        var a = m[q] / d[q], b = m[q + 1] / d[q], h = a * a + b * b;
+        if (h > 9) {
+          var t = 3 / Math.sqrt(h);
+          m[q] = t * a * d[q];
+          m[q + 1] = t * b * d[q];
+        }
+      }
+
+      // Fuera del recorrido, en línea recta con la misma pendiente
+      if (index <= 0) return y[0] + m[0] * index;
+      if (index >= last) return y[last] + m[last] * (index - last);
+
+      var i = Math.floor(index), s = index - i;
+      var s2 = s * s, s3 = s2 * s;
+      return (2 * s3 - 3 * s2 + 1) * y[i] + (s3 - 2 * s2 + s) * m[i] +
+             (-2 * s3 + 3 * s2) * y[i + 1] + (s3 - s2) * m[i + 1];
+    }
+
     function moveMark(index, closing) {
       if (!mark || !titleCenters.length) return;
 
-      var last = titleCenters.length - 1;
-      var target;
-
-      if (index <= 0) {
-        target = lerp(titleCenters[0], titleCenters[Math.min(1, last)], index);
-      } else if (index >= last) {
-        target = lerp(titleCenters[Math.max(last - 1, 0)], titleCenters[last], index - last + 1);
-      } else {
-        var i = Math.floor(index);
-        target = lerp(titleCenters[i], titleCenters[i + 1], index - i);
-      }
+      var target = smoothCenter(index);
 
       var x = window.innerWidth / 2 - target;
 
@@ -891,8 +925,11 @@
        en vez de saltar a él. El scroll del móvil (y la rueda del ratón)
        llega a tirones; colocándola de golpe en cada evento, los
        titulares avanzaban dando saltos. Así se deslizan. */
-    var markNow = null, markGoal = null, markLoop = 0;
-    var MARK_EASE = 0.2;
+    var markNow = null, markGoal = null, markLoop = 0, markTime = 0;
+    // Constante de tiempo del suavizado, en segundos. Se calcula con el
+    // tiempo real entre fotogramas: si el móvil va a 30 fps en vez de a
+    // 60, la línea avanza lo mismo por segundo y no a saltos.
+    var MARK_TAU = 0.085;
 
     function paintMark() {
       // El origen va sobre el titular activo (ver arriba): sale de la x
@@ -903,19 +940,23 @@
         ' scale(' + markNow.s.toFixed(4) + ')';
     }
 
-    function stepMark() {
+    function stepMark(now) {
       markLoop = 0;
+      var dt = markTime ? Math.min(0.1, (now - markTime) / 1000) : 1 / 60;
+      markTime = now;
+      var ease = 1 - Math.exp(-dt / MARK_TAU);
       var dx = markGoal.x - markNow.x;
       var dy = markGoal.y - markNow.y;
       var ds = markGoal.s - markNow.s;
       if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 && Math.abs(ds) < 0.0005) {
         markNow.x = markGoal.x; markNow.y = markGoal.y; markNow.s = markGoal.s;
+        markTime = 0;
         paintMark();
         return;
       }
-      markNow.x += dx * MARK_EASE;
-      markNow.y += dy * MARK_EASE;
-      markNow.s += ds * MARK_EASE;
+      markNow.x += dx * ease;
+      markNow.y += dy * ease;
+      markNow.s += ds * ease;
       paintMark();
       markLoop = window.requestAnimationFrame(stepMark);
     }

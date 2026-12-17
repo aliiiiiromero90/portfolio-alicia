@@ -326,6 +326,28 @@
     // mismos 1152px hacia abajo. clearProps lo quita del todo.
     gsap.set(stage, { clearProps: 'transform' });
 
+    /* El zoom SIEMPRE termina antes de que entre el vídeo. En móvil, un
+       deslizamiento rápido cruza el final del recorrido de golpe y el
+       zoom (que sigue al scroll con un poco de retraso) se quedaba a
+       medias: el vídeo arrancaba dentro de la ventana redonda, con el
+       negro de la nave alrededor. Ahora el ScrollTrigger se desactiva
+       (ni el scroll ni un recálculo pueden ya mover el zoom) y la
+       animación se completa sola desde donde estuviera. */
+    var zoomLeft = 0;
+    if (scrollTrigger) {
+      var phaseOne = scrollTrigger.animation;
+      var scrub = scrollTrigger.getTween && scrollTrigger.getTween();
+      if (scrub) scrub.kill();
+      scrollTrigger.disable(false);
+      if (phaseOne) {
+        var done = phaseOne.progress();
+        if (done < 1) {
+          zoomLeft = Math.max(0.25, (1 - done) * 1.1);
+          gsap.to(phaseOne, { progress: 1, duration: zoomLeft, ease: 'power2.out' });
+        }
+      }
+    }
+
     portalVideo.currentTime = 0;
 
     /* El vídeo arranca ya, pero sigue invisible debajo de la imagen
@@ -339,13 +361,16 @@
     var run = introRun;
     var revealed = false;
 
+    /* Solo con el vídeo reproduciéndose de verdad (evento "playing"). En
+       iPhone un vídeo parado que aún no ha empezado se pinta en negro:
+       si el navegador no deja arrancarlo con sonido, se queda la imagen
+       con el botón de sonido delante, y el vídeo entra al pulsarlo. */
     function reveal() {
       if (revealed || run !== introRun) return;
-      if (portalVideo.readyState < 2) return;   // aún sin fotograma
+      if (portalVideo.paused || portalVideo.readyState < 2) return;
       revealed = true;
       portalVideo.removeEventListener('playing', reveal);
-      portalVideo.removeEventListener('loadeddata', reveal);
-      portalVideo.removeEventListener('canplay', reveal);
+      portalVideo.removeEventListener('timeupdate', reveal);
 
       gsap.timeline()
         .to(portalImage, {
@@ -365,15 +390,18 @@
        esperar y el navegador lo reproduce a medida que lo baja. */
     var giveUp = window.setTimeout(function () { setVideoSrc(videoUrl); }, 12000);
 
-    whenVideoSrc(function () {
-      window.clearTimeout(giveUp);
-      if (run !== introRun) return;
-      portalVideo.addEventListener('playing', reveal);
-      portalVideo.addEventListener('loadeddata', reveal);
-      portalVideo.addEventListener('canplay', reveal);
-      portalVideo.currentTime = 0;
-      playVideo();
-      reveal();
+    // El vídeo no arranca hasta que el zoom ha terminado del todo
+    gsap.delayedCall(zoomLeft, function () {
+      whenVideoSrc(function () {
+        window.clearTimeout(giveUp);
+        if (run !== introRun) return;
+        portalVideo.addEventListener('playing', reveal);
+        // Red por si "playing" llega antes de que haya fotograma
+        portalVideo.addEventListener('timeupdate', reveal);
+        portalVideo.currentTime = 0;
+        playVideo();
+        reveal();
+      });
     });
 
     // El aviso de "baja para atravesar la ventana" solo tiene sentido
