@@ -17,7 +17,16 @@
   /* Variante clara y más saturada de rosa-quasar-100, para texto y
      resplandores sobre fondo oscuro — ahí el tono base se apaga y
      pedía más luz. hsl(322 100% 78%). */
-  --rosa-neon-100:           #FF8FD6;
+  /* PRUEBA (paleta del demo de texto WebGL de Codrops): rosa pálido
+     #FDCDF9 en lugar de #FF8FD6 para el rosa sobre fondo oscuro.
+     Para volver al anterior, cambia este valor por #FF8FD6. */
+  --rosa-neon-100:           #FDCDF9;
+
+  /* PRUEBA: fondo de las secciones oscuras. Verde oliva muy oscuro
+     del mismo demo. Para volver al negro, pon aquí
+     var(--vacio-profundo-100). La intro (la nave) sigue en negro a
+     propósito: el marco de la ventana es una imagen con negro puro. */
+  --fondo-oscuro:            #212720;
 
   /* --- Alias semánticos --- */
   --bg:        var(--luz-de-errigal-100);
@@ -29,9 +38,29 @@
   /* --- Tipografía --- */
   --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Grotesca condensada de la galería 3D (ver @font-face más abajo),
-     promovida a global para reutilizarla en los títulos de sección. */
-  --display-font: 'ArchivoXCond', 'Archivo Condensed', 'Oswald',
+  /* Grotesca condensada de la galería 3D, promovida a global para
+     reutilizarla en los títulos de sección.
+     'Archivo' llega de Google Fonts (enlace en el <head> de cada
+     página) SOLO en ancho 62.5% = ExtraCondensed y pesos 300 y 800.
+     Como es el único ancho que se pide, el navegador lo usa sin
+     necesitar font-stretch. Va primera para que TODO el mundo vea la
+     misma letra: antes solo existía 'ArchivoXCond', que tira de la
+     fuente instalada en el ordenador (local()), y quien no la tenía
+     veía la de reserva (Oswald, Roboto Condensed...). */
+  /* Humane va PRIMERA: es la letra de títulos, etiquetas, menú y
+     botones de toda la web (la del demo de Codrops; @font-face más
+     abajo, con nota de licencia). Archivo se queda de reserva. Las
+     dos dibujan las mayúsculas casi al mismo alto (0.70 y 0.69 del
+     tamaño), así que los tamaños de siempre dan la misma altura de
+     letra; Humane solo es más estrecha. */
+  /* Texto descriptivo: Archivo Condensed (ancho 75%, Google Fonts) en
+     minúsculas. Humane en mayúsculas para párrafos quedaba demasiado
+     apretada; esta sigue siendo estrecha, a juego con los títulos,
+     pero con letras abiertas y espacio entre ellas. Siempre con
+     `font-stretch: 75%` (si no, el navegador escoge otro ancho). */
+  --text-font: 'Archivo', 'Archivo Narrow', 'Arial Narrow', sans-serif;
+
+  --display-font: 'Humane', 'Archivo', 'ArchivoXCond', 'Archivo Condensed', 'Oswald',
                   'Roboto Condensed', 'Arial Narrow', sans-serif;
 
   --fs-display: clamp(3rem, 6.2vw, 5.4rem);   /* 122px Figma */
@@ -67,6 +96,26 @@
   --desc-on-dark:  rgba(255, 255, 255, .74);
   --desc-on-light: rgba(0, 0, 0, .68);
 
+  /* Prosa en Humane ("Mis trabajos" y experiencia). Medido: Humane
+     regular dibuja cada letra a ~0.167 em de ancho y con un trazo de
+     0.07 em. A 29 px eso eran letras de 4.8 px con trazo de 2 px
+     (Poppins a 15 px: 8.7 px de ancho), y al 68% de negro: no se
+     leía. A 46 px la letra mide ~7.7 px y el trazo ~3.2 px, y va
+     casi a negro entero. En la ficha de experiencia, que es una
+     columna estrecha (~200 px), un escalón menos. */
+  /* (Ya no se usan para párrafos: ver --text-font. Se dejan por si
+     vuelve la prueba de párrafos en Humane.) */
+  --humane-desc:    clamp(2.1rem, 3.2vw, 3rem);
+  --humane-desc-sm: clamp(1.9rem, 2.5vw, 2.4rem);
+  --humane-ink:     rgba(0, 0, 0, .85);
+
+  /* Texto descriptivo en condensada minúscula (--text-font):
+     19 px a 1440 en "Mis trabajos", 16.5 px en la ficha estrecha de
+     experiencia, casi negro para que se lea bien. */
+  --text-desc:    clamp(1.05rem, 1.35vw, 1.3rem);
+  --text-desc-sm: clamp(.98rem, 1.15vw, 1.12rem);
+  --text-ink:     rgba(0, 0, 0, .82);
+
   /* --- Layout --- */
   --wrap: 1440px;
   --gutter: clamp(1.25rem, 4vw, 5.5rem);
@@ -99,7 +148,7 @@ body{
      ocupa su sitio, el body queda expuesto un instante. En blanco eso
      era un fogonazo; en negro no se nota porque tanto el vídeo como
      el hero son oscuros. */
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   /* clip (no hidden): recorta el desbordamiento sin crear un contenedor
      de scroll, que rompería el position:sticky de las secciones apiladas */
   overflow-x: clip;
@@ -228,13 +277,18 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
   bottom: clamp(1.5rem, 5vh, 3rem);
   translate: -50% 0;
   margin: 0;
-  font-family: var(--display-font);
-  font-size: clamp(.75rem, 1.4vw, .95rem);
-  font-weight: 300;
-  letter-spacing: .22em;
-  text-transform: uppercase;
+  /* Humane fina a 12-15px no se leía (sobre todo en móvil): la
+     condensada de los textos descriptivos, en minúscula y más grande */
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: lowercase;
+  white-space: nowrap;
   color: var(--luz-de-errigal-100);
-  opacity: .75;
+  text-shadow: 0 0 .5em rgba(0, 0, 0, .7);
+  opacity: .9;
   pointer-events: none;
   animation: intro-hint 2.4s ease-in-out infinite;
 }
@@ -253,19 +307,27 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 .replay-chip{
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  padding: .55rem 1.1rem;
+  gap: .35em;
+  /* Espacio de seguridad en em: crece con la letra (28 px a 1440).
+     Antes, .55rem × 1.1rem dejaba el texto casi tocando el borde. */
+  padding: .5em 1.3em;
   border: 1px solid rgba(255, 255, 255, .35);
   border-radius: 999px;
   background: rgba(0, 0, 0, .55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--luz-de-errigal-100);
+  /* Humane, como toda la web. Con lo estrecha que es, a tamaño de
+     botón normal no se lee: va bastante más grande (28 px a 1440) */
   font-family: var(--display-font);
-  font-size: clamp(.7rem, 1.2vw, .85rem);
-  font-weight: 300;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  /* En minúscula la letra se ve más pequeña (x de 0.58 frente a
+     mayúscula de 0.70): +20% para que se lea igual que antes */
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 400;
+  letter-spacing: .03em;
+  line-height: 1;
+  /* En minúsculas: Humane tiene minúsculas propias, con la x alta */
+  text-transform: lowercase;
   cursor: pointer;
   transition: opacity .5s var(--ease), background .3s var(--ease),
               border-color .3s var(--ease), color .3s var(--ease);
@@ -274,6 +336,20 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
   background: var(--rosa-neon-100);
   border-color: var(--rosa-neon-100);
   color: var(--vacio-profundo-100);
+}
+
+/* --- Botones magnéticos (initMagnetic en script.js) ---
+   El botón se desplaza con `translate` y su contenido (.mag-label, que
+   crea el script) un poco más. `translate` y no `transform` para no
+   pisar las animaciones que algunos botones ya hacen con transform. */
+.is-magnetic{ translate: var(--mag-x, 0px) var(--mag-y, 0px); }
+.mag-label{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;                 /* el hueco entre "↺" y "Ver intro" */
+  translate: var(--mag-lx, 0px) var(--mag-ly, 0px);
+  pointer-events: none;         /* el clic siempre es del botón */
 }
 
 /* --- Botones flotantes: solo mientras dura la intro, antes de que
@@ -301,9 +377,12 @@ button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; 
 .intro__skip.is-visible{ opacity: 1; }
 
 /* --- El mismo botón, ya dentro del menú --- */
+/* Algo más compacto que los demás (va en la cabecera), pero con
+   espacio de seguridad en em para que el texto no toque el borde */
 .nav__replay{
-  padding-block: .45rem;
-  padding-inline: .9rem;
+  font-size: clamp(1.4rem, 1.95vw, 1.75rem);   /* 28 px a 1440: cabe en la cabecera de 72 px */
+  padding-block: .38em;
+  padding-inline: 1.1em;
 }
 
 /* --- Variante de color para CTAs de contenido (¿Hablamos?, Saber
@@ -395,6 +474,25 @@ body.intro-locked{
   box-shadow: 0 1px 0 rgba(255,255,255,.08);
 }
 
+/* Versión clara: cuando lo que hay debajo es una sección blanca. Velo
+   blanco casi opaco + texto oscuro, para que el contenido que sube por
+   detrás quede tapado limpio en vez de asomar a medias bajo un gris. */
+.site-header.is-stuck.on-light{
+  background: rgba(255, 255, 255, .9);
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+}
+.site-header.on-light .nav__replay{
+  background: rgba(255, 255, 255, .6);
+  border-color: rgba(0, 0, 0, .25);
+  color: var(--ink);
+}
+.site-header.on-light .nav__replay:hover{
+  background: var(--rosa-neon-100);
+  border-color: var(--rosa-neon-100);
+  color: var(--luz-de-errigal-100);
+}
+
 .site-header__inner{
   height: 100%;
   max-width: var(--wrap);
@@ -453,7 +551,16 @@ body.intro-locked{
 }
 
 /* --- Nav --- */
-.nav{ display: flex; gap: clamp(1.25rem, 2.6vw, 2.9rem); }
+.nav{
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.9rem);
+  /* El menú también en Humane, en minúsculas como los botones */
+  font-family: var(--display-font);
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  letter-spacing: .03em;
+  text-transform: lowercase;
+}
 
 .nav__link{
   position: relative;
@@ -473,6 +580,83 @@ body.intro-locked{
 .nav__link:hover{ color: var(--accent); }
 .nav__link:hover::after{ transform: scaleX(1); transform-origin: left; }
 .nav__link.is-active{ color: var(--accent); }
+
+/* --- Desplegable "mis trabajos" ---
+   Se abre al pasar el ratón (o con foco de teclado) y también al
+   pulsar, para pantallas táctiles. Panel oscuro con las opciones en
+   Humane minúscula, como el resto del menú. */
+.nav__drop{ position: relative; }
+.nav__drop-btn{
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.nav__caret{
+  display: inline-block;
+  font-size: .55em;
+  vertical-align: .25em;
+  margin-left: .1em;
+  transition: transform .3s var(--ease);
+}
+.nav__menu{
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 5;
+  min-width: 12.5rem;
+  margin: 0;
+  padding: .55rem 0;
+  list-style: none;
+  background: var(--fondo-oscuro);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  /* hueco invisible arriba: el ratón cruza del botón al panel sin
+     que se cierre */
+  translate: -50% 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s var(--ease), translate .35s var(--ease), visibility 0s .35s;
+}
+.nav__menu::before{
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 100%;
+  height: 14px;
+}
+.nav__drop.is-open .nav__menu{
+  translate: -50% 4px;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .25s var(--ease), translate .35s var(--ease), visibility 0s;
+}
+@media (hover: hover) and (pointer: fine){
+  .nav__drop:hover .nav__menu{
+    translate: -50% 4px;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .25s var(--ease), translate .35s var(--ease), visibility 0s;
+  }
+  .nav__drop:hover .nav__caret{ transform: rotate(180deg); }
+}
+.nav__drop.is-open .nav__caret{ transform: rotate(180deg); }
+.nav__menu-link{
+  display: block;
+  padding: .35rem 1.3rem;
+  white-space: nowrap;
+  color: var(--luz-de-errigal-100);
+  transition: color .2s var(--ease), background-color .2s var(--ease);
+}
+.nav__menu-link:hover,
+.nav__menu-link:focus-visible{
+  color: var(--rosa-neon-100);
+  background: rgba(255, 255, 255, .06);
+}
 
 /* =========================================================
    Botones
@@ -519,7 +703,7 @@ body.intro-locked{
    silencio, texto blanco sobre blanco. Con las dos clases juntas la
    especificidad es mayor y ya no depende del orden. */
 .hero.stack-section{
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   color: var(--luz-de-errigal-100);
 }
 
@@ -565,8 +749,25 @@ body.intro-locked{
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(1.4rem, 2.6vw, 2rem);
+  gap: 0;
 }
+
+/* Primera pantalla: avatar y título, grandes y centrados en lo que se
+   ve al llegar (alto de pantalla menos la cabecera y el relleno del
+   hero). El texto de presentación va justo debajo, fuera de la vista:
+   aparece al hacer scroll. */
+.hero__first{
+  width: 100%;
+  min-height: calc(100svh - var(--header-h) - clamp(1.1rem, 2.4vw, 2rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.4rem, 3.5svh, 2.6rem);
+}
+/* Avatar más grande que antes, en proporción al alto de pantalla.
+   Doble clase para ganar a los max-width de los @media de móvil. */
+.hero__first .avatar-follow{ max-width: clamp(110px, 20svh, 230px); }
 
 .hero__content{
   display: flex;
@@ -624,33 +825,47 @@ body.intro-locked{
 
 /* --- Titular --- */
 .hero__title{
-  font-family: var(--display-font);
-  /* Mismo tamaño que "Mis trabajos" y "Mi experiencia profesional":
-     los tres titulares de sección al mismo nivel visual */
-  font-size: var(--fs-display);
-  font-weight: 800;
+  /* Humane, como el titular del demo (.text__1): peso 700 y 19.4em de
+     su base 0.825vw = 16vw. Tope de alto (26svh) para pantallas anchas
+     y bajas, donde avatar + dos líneas no cabrían.
+     La frase más larga del rotador, "DISEÑADORA GRÁFICA", va en una
+     línea (nowrap) y mide 3.89 veces el tamaño de letra: a 16vw ocupa
+     el 62% del ancho. */
+  font-family: 'Humane', var(--display-font);
+  font-size: min(16vw, 26svh);
+  font-weight: 700;
+  /* El mismo rosa que el texto del demo (#FDCDF9), en las dos líneas */
+  color: var(--rosa-neon-100);
   text-transform: uppercase;
-  /* Texto claro sobre fondo oscuro necesita algo más de aire que
-     sobre claro, si no, el trazo fino de las letras se cierra */
-  line-height: 1.05;
+  /* Interlineado medido en el demo: 221 px por línea con letra de
+     230 px = .96 (con 'normal' este archivo de Humane daba otro) */
+  line-height: .96;
   letter-spacing: 0;
-  text-wrap: balance;
   text-align: center;
   /* .hero__content es flex con align-items:center, así que sin esto el
-     h1 se encogía al ancho de "¡Hola! Soy Alicia," (541px). Las frases
-     del rotador son más anchas (hasta 638px), desbordaban esa caja y
-     el sobrante se iba entero a la derecha: se veían descentradas.
-     A ancho completo caben todas y el text-align sí las centra. */
+     h1 se encogía al ancho de "¡Hola! Soy Alicia,". Las frases del
+     rotador son más anchas, desbordaban esa caja y el sobrante se iba
+     entero a la derecha: se veían descentradas. A ancho completo caben
+     todas y el text-align sí las centra. */
   width: 100%;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  margin: 0;
+}
+/* En móvil el demo pone el titular a 13.979em de 2vw = 28vw, pero ahí
+   "DISEÑADORA GRÁFICA" mediría 109% del ancho. 22vw es lo máximo que
+   cabe con margen (86%). */
+@media (max-width: 768px){
+  .hero__title{ font-size: 22vw; }
 }
 .hero__hello{ display: block; }
 
 .rotator{
   display: block;
   position: relative;
-  height: 1.05em;
-  color: var(--rosa-neon-100);
+  height: .96em;   /* una línea del título */
+  /* Rosa potente (el de la marca, #FF6ABE) solo en las frases que van
+     cambiando, para que destaquen sobre el "¡Hola! Soy Alicia," en
+     rosa pálido */
+  color: var(--rosa-quasar-100);
   text-align: center;
 }
 /* left y right a 0 (no solo left): cada frase se posiciona en
@@ -668,6 +883,42 @@ body.intro-locked{
 }
 .rotator__item.is-active{ opacity: 1; transform: translateY(0); }
 .rotator__item.is-leaving{ opacity: 0; transform: translateY(-.45em); }
+/* Con el efecto Cursor Scramble (script.js, initRotator) la animación
+   la lleva GSAP: fuera las transiciones y el deslizamiento de CSS */
+.rotator--fx .rotator__item,
+.rotator--fx .rotator__item.is-active{
+  transition: none;
+  transform: none;
+}
+/* El cursor y las letras al azar que lleva delante, movidos desde el
+   script a donde va la siguiente letra */
+.rotator__typer{
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+}
+.rotator__guesses{ opacity: .45; }
+.rotator__cursor{
+  display: inline-block;
+  width: .06em;   /* una línea fina, no un bloque: no carga la derecha */
+  height: .74em;
+  margin-left: .05em;
+  vertical-align: baseline;
+  background: currentColor;
+}
+/* La frase entera para lectores de pantalla (las letras van ocultas) */
+.rotator__sr{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .hero__text{
   /* Más ancho que un párrafo de lectura habitual (65-75ch): a
@@ -682,6 +933,86 @@ body.intro-locked{
   margin-bottom: clamp(1.1rem, 2vw, 1.6rem);
 }
 .hero__text strong{ font-weight: 600; color: var(--luz-de-errigal-100); }
+
+/* --- Manifiesto: el texto de presentación, en grande ---
+   Tres párrafos en la display condensada, al estilo del demo de
+   texto WebGL de Codrops. Cada uno se lee solo, con mucho aire
+   entre medias: el hero ya no cabe en una pantalla, y está bien,
+   la idea es recorrerlo. Las líneas las parte script.js
+   (initManifesto); sin JS se ve el texto tal cual. */
+.fx-defs{ position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.manifesto{
+  width: 100%;
+  max-width: 1240px;
+  /* Empieza justo debajo de la primera pantalla (avatar + título),
+     con el mismo hueco que hay entre párrafos */
+  margin: var(--manifesto-gap) auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--manifesto-gap);
+  /* El hueco entre párrafos del demo: 5.6em de su base (0.825vw) =
+     4.62vw; en móvil (≤768px, base 2vw) 11.2vw */
+  --manifesto-gap: 4.62vw;
+}
+.manifesto__p{
+  margin: 0;
+  /* Humane, como los párrafos del demo (.text__2), con sus valores
+     exactos: base 0.825vw (en móvil, ≤768px: 2vw) y 4.9em de esa base
+     = 4.0425vw (móvil 9.8vw); columna de 7.6em, letter-spacing .01em
+     y peso 400. Interlineado .96: medido en el demo (4 líneas en
+     224 px con letra de 58 px); 'normal' con este archivo daba 1.13. */
+  font-family: 'Humane', var(--display-font);
+  font-size: 4.0425vw;
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: .01em;
+  max-width: 7.6em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--rosa-neon-100);
+}
+/* Todo igual, también las frases clave: en el demo no hay negritas ni
+   blanco. El <strong> se queda por semántica. */
+.manifesto__p strong{ font-weight: inherit; color: inherit; }
+@media (max-width: 768px){
+  .manifesto{ --manifesto-gap: 11.2vw; }
+  .manifesto__p{ font-size: 9.8vw; }
+}
+
+/* Máscara de cada línea: el contenido sube desde abajo al entrar.
+   El padding con margen negativo da sitio a tildes y descendentes
+   sin que la máscara las corte ni cambie el interlineado. */
+.m-line{
+  display: block;
+  overflow: hidden;
+  /* Hueco SOLO arriba, para las tildes de Humane (Á, Í, Ó), que suben
+     por encima de la caja de la línea. Arriba y abajo a la vez no
+     sirve: los márgenes negativos de dos líneas seguidas se colapsan
+     en uno solo y cada línea quedaba 0.16em más separada (medido:
+     65 px en vez de 56). Así el paso entre líneas es el line-height. */
+  padding-top: .16em;
+  margin-top: -.16em;
+}
+.m-line__in{
+  display: block;
+  /* 150% y no 100%: las tildes de las mayúsculas (Á, Ñ) suben por
+     encima de la caja de la línea y asomaban por la máscara */
+  transform: translateY(150%);
+  transition: transform 1.4s cubic-bezier(.25, 1, .5, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.is-split.is-in .m-line__in{ transform: none; }
+
+/* Mucho aire debajo a propósito: la siguiente sección sube y tapa
+   el hero empezando por abajo, así que con poco margen el botón
+   quedaba cubierto justo cuando aparecía y nadie llegaba a verlo. */
+.manifesto__cta{ margin-top: clamp(4rem, 14vh, 8rem); margin-bottom: clamp(10rem, 38vh, 22rem); }
+
+@media (prefers-reduced-motion: reduce){
+  .m-line__in{ transform: none; transition: none; }
+}
 
 /* =========================================================
    Secciones con fondo alterno
@@ -819,13 +1150,44 @@ body.intro-locked{
 .works__body{
   display: grid;
   gap: var(--desc-gap);
-  max-width: 42ch;
+  /* 24rem = los ~380 px que medía la columna con Poppins (42ch): con
+     Humane, 42ch serían mucho menos, porque sus letras son estrechas.
+     Así el bloque ocupa el mismo sitio que antes. */
+  max-width: 24rem;
   margin-top: .6em;
 }
+/* Texto descriptivo: condensada en minúsculas (--text-font). El
+   nombre del trabajo sigue en Humane con el efecto. */
 .works__desc{
-  font-size: var(--desc-size);
-  color: var(--desc-on-light);
-  line-height: var(--desc-leading);
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: .01em;
+  color: var(--text-ink);
+  margin: 0;
+}
+
+/* Botones de "Mis trabajos": "ver proyectos web" en el panel de UX/UI
+   y "ver todo en Behance" al final de la lista. El panel es una columna
+   flex: sin align-self el botón se estiraría a todo el ancho. */
+.works__cta{
+  align-self: flex-start;
+  margin-top: 1.4rem;
+}
+.works__more{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: clamp(1rem, 4vh, 3rem) clamp(3rem, 12vh, 8rem);
+}
+.works__more-text{
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  line-height: 1.38;
+  color: var(--text-ink);
   margin: 0;
 }
 
@@ -835,8 +1197,6 @@ body.intro-locked{
   /* El titular va dentro, en flujo, encima del marco: el conjunto
      entero se queda fijo justo debajo de la cabecera */
   top: calc(var(--header-h) + clamp(1.5rem, 3vw, 2.5rem));
-  /* Conserva su altura natural: es el contexto de posicionamiento del
-     badge, y con `height: 0` se colapsaría contra el borde */
 }
 
 /* Marco grande, como el que había. Esquinas rectas: sin border-radius */
@@ -909,32 +1269,6 @@ body.intro-locked{
   .works__title{ margin-bottom: clamp(.6rem, 2.5vw, 1rem); }
 }
 
-.badge{
-  position: absolute;
-  right: -2%;
-  bottom: -14%;
-  /* Sin esto quedaba por detrás de .works__img (z-index hasta 9),
-     mismo contexto de apilamiento que crea el sticky de .works__sticky */
-  z-index: 20;
-  width: clamp(140px, 17vw, 240px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.badge__ring{
-  width: 100%;
-  height: 100%;
-  animation: spin 26s linear infinite;
-}
-.badge__ring text{
-  font-family: var(--font);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: .09em;
-  fill: var(--ink);
-}
-
 /* --- Volver arriba ---
    Fijo abajo a la derecha, aparece solo tras bajar un poco (JS). */
 .to-top{
@@ -968,15 +1302,6 @@ body.intro-locked{
   border-color: var(--rosa-neon-100);
   color: var(--vacio-profundo-100);
 }
-.badge__core{
-  position: absolute;
-  width: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-@keyframes spin{ to{ transform: rotate(360deg); } }
 
 /* =========================================================
    Galería 3D en scroll
@@ -1001,6 +1326,27 @@ body.intro-locked{
   src: local('Archivo ExtraCondensed ExtraBold'), local('ArchivoExtraCondensed-ExtraBold');
 }
 
+/* Humane, la letra del demo de texto de Codrops (Pangram Pangram), solo
+   para el título y el texto de presentación del hero. Los dos pesos que
+   usa el demo: 400 en los párrafos y 700 en el titular.
+   OJO, licencia: la versión gratuita es para uso personal y no permite
+   redistribuir el archivo. Antes de subir la web a un repositorio o
+   servidor públicos, comprar la licencia o quitar estas dos fuentes. */
+@font-face{
+  font-family: 'Humane';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('assets/fonts/Humane-Regular.ttf') format('truetype');
+}
+@font-face{
+  font-family: 'Humane';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('assets/fonts/Humane-Bold.ttf') format('truetype');
+}
+
 .roto{
   /* Mismas medidas que el demo de referencia */
   --roto-item-w: 300px;   /* ancho de pieza */
@@ -1014,8 +1360,15 @@ body.intro-locked{
      encima de la viñeta y el resto de la sección por debajo, así que
      con un gris oscuro se veía el corte entre ambas zonas. Sobre
      negro puro la viñeta no tiene nada que oscurecer y no hay costura. */
-  --roto-bg: var(--vacio-profundo-100);
+  /* Negro puro en todo este apartado: con el verde oliva de fondo la
+     galaxia (partículas que se suman, sobre un lienzo transparente)
+     se veía apagada y grisácea. Sobre negro brilla como en el demo. */
+  --roto-bg: #000;
   --roto-marquee: rgba(251, 251, 251, .942);
+  /* Viñeta del MISMO color que el fondo de la sección (negro): su
+     trabajo es fundir las piezas de la galería con el fondo hacia los
+     bordes. Si el fondo vuelve a ser verde oliva, la viñeta tiene que
+     volver a rgba(33, 39, 32, …) o se ve una costura bajo el título. */
   --roto-shadow-in: rgba(0, 0, 0, .2);
   --roto-shadow-out: rgba(0, 0, 0, .8);
   --roto-mark-size: clamp(2rem, 16vw, 8rem);
@@ -1044,23 +1397,23 @@ body.intro-locked{
   padding-block: clamp(4rem, 12vh, 9rem) clamp(2.5rem, 7vh, 5rem);
   text-align: center;
 }
-/* Pequeño y de trazo fino a propósito: es un rótulo de sección, no
-   el protagonista. La línea de titulares que pasa después es la que
-   manda, y con peso 800 las dos competían. */
+/* Al tamaño de los demás titulares de sección (Mis trabajos, Mi
+   experiencia): Humane en negrita. Antes iba pequeño y fino y se
+   quedaba en un rótulo que no se veía. */
 .roto__heading{
   font-family: var(--display-font);
-  font-weight: 300;
+  font-weight: 700;
   text-transform: uppercase;
-  line-height: 1.05;
-  letter-spacing: .06em;
+  line-height: .96;
+  letter-spacing: 0;
   color: var(--roto-marquee);
-  font-size: clamp(1.15rem, 2.4vw, 1.9rem);
+  font-size: var(--fs-display);
   text-wrap: balance;
+  margin: 0;
 }
-/* Morado neón + rosa: dos colores sólidos, uno por palabra clave, en
-   vez de un degradado sobre el texto — más legible y con más carácter.
-   Sin `text-shadow`: el neón lo da el color, no un halo alrededor. */
-.roto__heading-violet{ color: var(--violeta-andromeda-200); }
+/* Dos rosas, uno por palabra clave: el quasar, más intenso, y el neón,
+   más claro (antes el primero era morado) */
+.roto__heading-accent{ color: var(--rosa-quasar-100); }
 .roto__heading-pink{ color: var(--rosa-neon-100); }
 
 /* --- Galaxia ---
@@ -1159,17 +1512,28 @@ body.intro-locked{
   top: 0;
   translate: -50% 0;
   white-space: nowrap;
-  font-family: var(--roto-font);
-  font-weight: 300;
-  font-size: clamp(.7rem, 1.5vw, 1.05rem);
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  /* Texto descriptivo: condensada en minúsculas (--text-font), como
+     el resto de descripciones. 23 px a 1440, 17 px en móvil: así cabe
+     en una línea incluso la más larga en un móvil. */
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+  letter-spacing: .02em;
+  line-height: 1.2;
   /* Blanco, no el rosa neón que llevaba antes. Sobre negro puro el rosa
      daba 10:1 y cumplía de sobra, pero aquí el fondo no es negro puro:
      la galaxia pasa por detrás y en las zonas de partículas el contraste
      real cae. Con 11px, peso 300 y mayúsculas muy espaciadas, no había
      margen para perder nada. El blanco sube a 21:1. */
   color: var(--luz-de-errigal-100);
+  /* Halo negro difuso alrededor de las letras: en móvil el texto pasa
+     por encima de la foto, y en las claras (la del gato) no se leía.
+     Sobre el fondo negro de la sección no se nota. */
+  text-shadow:
+    0 0 .18em rgba(0, 0, 0, .95),
+    0 0 .5em rgba(0, 0, 0, .85),
+    0 0 1.1em rgba(0, 0, 0, .6);
   opacity: 0;
   will-change: opacity, transform;
 }
@@ -1281,6 +1645,14 @@ body.intro-locked{
   min-height: var(--exp-card-h, 470px);
 }
 
+/* Con ratón, la altura reservada para el panel desplegado ya deja
+   aire de sobra debajo de la línea de tiempo: sumarle además el
+   padding inferior completo de la sección dejaba un hueco blanco
+   enorme mientras no hay ninguna tarjeta abierta. */
+@media (hover: hover){
+  .exp{ padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+}
+
 .exp-card__panel{
   position: absolute;
   left: 0;
@@ -1358,16 +1730,32 @@ body.intro-locked{
   transform: scale(1);
 }
 
-/* --- Textos --- */
+/* --- Textos ---
+   El puesto es el título de la ficha: Humane Bold en mayúsculas, con
+   el efecto. Empresa, descripción y fecha son texto descriptivo:
+   condensada en minúsculas (--text-font). */
 .exp-card__role{
-  font-size: var(--fs-body);
-  font-weight: 400;
-  line-height: 1.35;
+  font-family: var(--display-font);
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  line-height: .96;
+  font-size: clamp(2.2rem, 3vw, 2.8rem);
+  font-weight: 700;
 }
+.exp-card__org,
+.exp-card__desc,
+.exp-card__date{
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc-sm);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: .01em;
+}
+/* Empresa: gris, dato secundario bajo el puesto */
 .exp-card__org{
-  font-size: var(--fs-small);
+  margin-top: .35em;
   color: var(--ink-soft);
-  line-height: 1.4;
 }
 
 /* Despliegue con altura animada (grid 0fr → 1fr) */
@@ -1395,13 +1783,11 @@ body.intro-locked{
    (una de cinco columnas), pero mantiene el mismo interlineado y la
    misma atenuación que el resto del portfolio */
 .exp-card__desc{
-  font-size: var(--desc-size-sm);
-  line-height: var(--desc-leading);
-  color: var(--desc-on-light);
+  color: var(--text-ink);
 }
 .exp-card__date{
-  margin-top: .6rem;
-  font-size: var(--fs-small);
+  margin-top: .6em;
+  font-weight: 500;
   color: var(--violeta-andromeda-100);
 }
 
@@ -1450,7 +1836,7 @@ body.intro-locked{
    ========================================================= */
 
 .site-footer{
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   color: var(--luz-de-errigal-100);
   padding-block: 1.1rem;
 }
@@ -1465,6 +1851,11 @@ body.intro-locked{
   flex-wrap: wrap;
 }
 
+.socials{
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem clamp(1.25rem, 3vw, 2.5rem);
+}
 .social{
   display: inline-flex;
   align-items: center;
@@ -1504,7 +1895,6 @@ body.intro-locked{
 @media (max-width: 1100px){
   .works__grid{ grid-template-columns: 1fr; }
   .works__right{ order: -1; }
-  .badge{ right: 2%; bottom: -10%; }
 
   .timeline{ grid-template-columns: repeat(3, minmax(0,1fr)); }
   .timeline::before{ display: none; }
@@ -1525,14 +1915,18 @@ body.intro-locked{
 
   .hero__blob{ filter: blur(90px); opacity: .55; }
 
-  .section-head{ flex-direction: column; align-items: flex-start; }
+  /* "Saber más" a la derecha del titular, en la misma fila, y no
+     debajo: así se ahorra una fila entera y las fichas de experiencia
+     caben enteras en la pantalla sin cortarse por abajo */
+  .section-head{
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: clamp(1.5rem, 5vw, 2.5rem);
+  }
+  .section-head .replay-chip{ flex-shrink: 0; }
 
   .timeline{ grid-template-columns: repeat(2, minmax(0,1fr)); }
-
-  /* El sello va fuera en móvil. Medido a 375px: el marco queda en
-     335x216 y el sello de 130px le comía la mitad justo encima de la
-     foto del trabajo. Es un adorno; la foto no. */
-  .badge{ display: none; }
 
   .site-footer__inner{ flex-direction: column; align-items: flex-start; }
   .contact{ flex-direction: column; gap: .35rem; }
@@ -1542,11 +1936,18 @@ body.intro-locked{
   /* La escala display tenía el suelo del clamp en 3rem (48px), pensado
      para pantallas grandes. En un móvil de 320px eso son 48px de
      condensada en una columna de 280: el titular del hero se comía dos
-     líneas y la sección no cabía en pantalla. Aquí baja el suelo. */
-  :root{ --fs-display: clamp(2.1rem, 11vw, 3rem); }
+     líneas y la sección no cabía en pantalla. Aquí baja el suelo.
+
+     10vw y no 11vw: con 11vw la frase más larga del rotador
+     ("diseñadora gráfica", que va en `nowrap`) medía 283px contra los
+     280px de columna a 320px de ancho. Se salía 3px y el
+     `overflow: hidden` del hero se la comía. El margen era de 3-5px en
+     todo el rango móvil, o sea ninguno. */
+  :root{ --fs-display: clamp(2.1rem, 10vw, 3rem); }
 
   .timeline{ grid-template-columns: 1fr; }
-  .nav{ gap: 1rem; font-size: .85rem; }
+  .nav{ gap: 1rem; font-size: 1.6rem; }
+  .nav__link, .nav__replay{ white-space: nowrap; }
 
   .avatar-follow{ max-width: 104px; }
 
@@ -1645,7 +2046,7 @@ body.intro-locked{
   min-height: calc(100dvh - var(--header-h));
   display: flex;
   align-items: center;
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   color: var(--luz-de-errigal-100);
   padding-block: clamp(2.5rem, 6vw, 4rem);
 }
@@ -1678,11 +2079,13 @@ body.intro-locked{
   will-change: translate, rotate;
 }
 .contact-page__eyebrow{
-  font-family: var(--display-font);
-  font-size: clamp(.8rem, 1.1vw, .95rem);
-  font-weight: 300;
-  letter-spacing: .3em;
-  text-transform: uppercase;
+  /* Igual que el aviso de la intro: Humane fina a este tamaño no se leía */
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: lowercase;
   color: var(--rosa-neon-100);
   margin: 0 0 1rem;
 }
@@ -1765,6 +2168,248 @@ body.intro-locked{
    volvían a apilarse aunque quepan de sobra en una línea. */
 
 /* =========================================================
+   Proyectos webs (webs.html)
+   Página oscura, como el hero de la home: titular rosa en Humane y
+   una sección por web. Sin filete bajo el titular; entre web y web,
+   un filete tenue.
+   ========================================================= */
+
+.webs-page{
+  background: var(--fondo-oscuro);
+  color: var(--luz-de-errigal-100);
+}
+.webs-hero{
+  text-align: center;
+  padding-block: clamp(2.5rem, 8vh, 6rem) clamp(1rem, 4vh, 3rem);
+}
+.webs-hero__title{
+  font-family: 'Humane', var(--display-font);
+  font-size: min(16vw, 26svh);
+  font-weight: 700;
+  line-height: .96;
+  text-transform: uppercase;
+  color: var(--rosa-neon-100);
+  margin: 0;
+}
+@media (max-width: 768px){
+  .webs-hero__title{ font-size: 22vw; }
+}
+
+.webitem{
+  padding-block: clamp(3rem, 7vw, 6.5rem);
+}
+.webitem + .webitem{ border-top: 1px solid rgba(255, 255, 255, .14); }
+.webitem__head{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+}
+.webitem__name{
+  font-family: var(--display-font);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: .96;
+  text-transform: uppercase;
+  margin: 0;
+}
+.webitem__text{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 24rem));
+  gap: .6rem 3rem;
+  margin-top: clamp(1rem, 2vw, 1.6rem);
+}
+.webitem__desc,
+.webitem__role{
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  line-height: 1.38;
+  color: var(--desc-on-dark);
+  margin: 0;
+}
+.webitem__role strong{ font-weight: 500; color: var(--luz-de-errigal-100); }
+
+/* --- Diseños en Figma (homes y app) --- */
+.webitem__ctas{ display: flex; flex-wrap: wrap; gap: .8rem; }
+.uxgrid{
+  list-style: none;
+  margin: clamp(1.8rem, 3.5vw, 2.8rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) clamp(1.2rem, 2.5vw, 2rem);
+}
+.uxcard__link{ display: block; color: inherit; }
+.uxcard__img{
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #000;
+}
+.uxcard__img img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s var(--ease);
+}
+.uxcard__link:hover .uxcard__img img{ transform: scale(1.04); }
+.uxcard__name{
+  display: block;
+  margin-top: .9rem;
+  font-family: var(--display-font);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 700;
+  line-height: .96;
+  text-transform: uppercase;
+}
+/* El enlace, en Humane minúscula como el menú, con su subrayado */
+.uxcard__cta{
+  position: relative;
+  display: inline-block;
+  margin-top: .35rem;
+  padding-block: .1rem;
+  font-family: var(--display-font);
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  letter-spacing: .03em;
+  text-transform: lowercase;
+  color: var(--rosa-neon-100);
+}
+.uxcard__cta::after{
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s var(--ease);
+}
+.uxcard__link:hover .uxcard__cta::after{ transform: scaleX(1); transform-origin: left; }
+
+.uxapp{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(1.8rem, 3.5vw, 2.8rem);
+}
+.uxapp__img{ width: 100%; height: auto; display: block; }
+.uxapp__img--wide{ grid-column: 1 / -1; }
+
+@media (max-width: 760px){
+  .uxgrid{ grid-template-columns: 1fr; }
+}
+
+/* Marco: la web dentro, a todo el ancho de la columna */
+.webitem__view{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(1.8rem, 3.5vw, 2.8rem);
+}
+/* Ordenador / móvil: texto en Humane minúscula, como el menú */
+.webitem__modes{
+  align-self: flex-start;
+  display: flex;
+  gap: 1.4rem;
+  margin-bottom: .8rem;
+}
+.webitem__modes button{
+  position: relative;
+  padding: .1rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--display-font);
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  letter-spacing: .03em;
+  text-transform: lowercase;
+  color: var(--luz-de-errigal-100);
+  cursor: pointer;
+  transition: color .25s var(--ease);
+}
+.webitem__modes button::after{
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform .35s var(--ease);
+}
+.webitem__modes button:hover::after,
+.webitem__modes button[aria-pressed="true"]::after{ transform: scaleX(1); transform-origin: left; }
+.webitem__modes button[aria-pressed="true"]{ color: var(--rosa-neon-100); }
+
+.browser{
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, .16);
+  transition: width .5s var(--ease), border-radius .5s var(--ease);
+}
+.browser__bar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 38px;
+  padding-inline: 14px;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: .95rem;
+  color: rgba(255, 255, 255, .75);
+}
+.browser__url{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser__open{ color: inherit; white-space: nowrap; transition: color .25s var(--ease); }
+.browser__open:hover{ color: var(--rosa-neon-100); }
+/* 16:9 = 1920 × 1080, el tamaño al que se carga la web */
+.browser__screen{
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--luz-de-errigal-100);
+}
+.browser__screen iframe{
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+.browser__loading{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  color: rgba(0, 0, 0, .45);
+  background: #f2f2f2;
+  transition: opacity .4s var(--ease);
+}
+.is-loaded .browser__loading{ opacity: 0; pointer-events: none; }
+
+/* Modo móvil: el marco se convierte en teléfono */
+.webitem[data-mode="mobile"] .browser{
+  width: min(320px, 100%);
+  border: 10px solid #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .16);
+  border-radius: 40px;
+}
+.webitem[data-mode="mobile"] .browser__bar{ display: none; }
+.webitem[data-mode="mobile"] .browser__screen{ aspect-ratio: 390 / 844; border-radius: 30px; }
+
+@media (max-width: 900px){
+  .webitem__modes{ display: none; }   /* en pantallas pequeñas, siempre móvil */
+}
+@media (max-width: 760px){
+  .webitem__text{ grid-template-columns: 1fr; }
+}
+
+/* =========================================================
    Página de estilos (estilos.html)
    Mismo lenguaje que el resto: fondo oscuro, titular display,
    prosa con los tokens --desc-*.
@@ -1772,54 +2417,58 @@ body.intro-locked{
 
 .sg{
   min-height: calc(100dvh - var(--header-h));
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   color: var(--luz-de-errigal-100);
   padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem);
 }
 
-.sg__head{ margin-bottom: clamp(3rem, 7vw, 5rem); }
+.sg__head{
+  text-align: center;
+  padding-block: clamp(1rem, 6vh, 4rem) clamp(2rem, 8vh, 5rem);
+}
 .sg__eyebrow{
-  font-family: var(--display-font);
-  font-size: clamp(.8rem, 1.1vw, .95rem);
-  font-weight: 300;
-  letter-spacing: .3em;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--rosa-neon-100);
+  margin: 0 0 .4rem;
+}
+/* Como el titular de la home: Humane grande en rosa */
+.sg__title{
+  font-family: 'Humane', var(--display-font);
+  font-size: min(16vw, 26svh);
+  font-weight: 700;
+  line-height: .96;
   text-transform: uppercase;
   color: var(--rosa-neon-100);
-  margin: 0 0 1rem;
+  margin: 0 0 clamp(1.2rem, 3vw, 2rem);
 }
-.sg__title{
-  font-family: var(--display-font);
-  font-size: var(--fs-display);
-  font-weight: 800;
-  line-height: .98;
-  text-transform: uppercase;
-  margin: 0 0 clamp(1.2rem, 2.4vw, 1.8rem);
+@media (max-width: 768px){
+  .sg__title{ font-size: 22vw; }
 }
-.sg__intro{
-  max-width: 62ch;
-  margin: 0;
-  font-size: var(--desc-size);
-  line-height: var(--desc-leading);
-  color: var(--desc-on-dark);
-}
+.sg__head .manifesto{ margin-inline: auto; }
 
 .sg__block{
-  padding-block: clamp(2.2rem, 5vw, 3.5rem);
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
   border-top: 1px solid rgba(255, 255, 255, .14);
 }
 .sg__h2{
   font-family: var(--display-font);
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 800;
+  font-size: var(--fs-display);
+  font-weight: 700;
   text-transform: uppercase;
-  line-height: 1;
-  margin: 0 0 .9rem;
+  line-height: .96;
+  margin: 0 0 1rem;
 }
 .sg__note{
-  max-width: 62ch;
+  max-width: 34rem;
   margin: 0 0 clamp(1.5rem, 3vw, 2.2rem);
-  font-size: var(--desc-size-sm);
-  line-height: var(--desc-leading);
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  line-height: 1.38;
   color: var(--desc-on-dark);
   text-align: left;
 }
@@ -1842,7 +2491,12 @@ body.intro-locked{
 }
 /* El blanco sobre negro necesita filo propio o se lee como un hueco */
 .sg__chip--bordered{ box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
-.sg__swatch b{ font-size: var(--desc-size-sm); font-weight: 600; }
+.sg__swatch b{
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc-sm);
+  font-weight: 500;
+}
 .sg__swatch code,
 .sg__scale code,
 .sg__list code{
@@ -1858,19 +2512,33 @@ body.intro-locked{
 }
 .sg__label{
   display: block;
-  font-size: .78rem;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc-sm);
+  letter-spacing: .02em;
   color: rgba(255, 255, 255, .5);
   margin-bottom: .5rem;
 }
 .sg__specimen{
   font-family: var(--display-font);
-  font-size: clamp(2.5rem, 7vw, 5rem);
-  font-weight: 800;
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   margin: 0;
+}
+.sg__specimen--ui{
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: .03em;
+  text-transform: lowercase;
+}
+.sg__specimen--text{
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  text-transform: lowercase;
 }
 .sg__specimen--body{
   font-family: var(--font);
@@ -1883,7 +2551,9 @@ body.intro-locked{
   width: 100%;
   margin-top: clamp(1.6rem, 3vw, 2.4rem);
   border-collapse: collapse;
-  font-size: var(--desc-size-sm);
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc-sm);
   text-align: left;
 }
 .sg__scale caption{ caption-side: top; }
@@ -1897,10 +2567,10 @@ body.intro-locked{
 .sg__scale tbody tr:last-child th,
 .sg__scale tbody tr:last-child td{ border-bottom: 0; }
 .sg__scale th{
-  font-weight: 600;
-  font-size: .78rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  font-weight: 500;
+  font-size: var(--text-desc-sm);
+  letter-spacing: .02em;
+  text-transform: lowercase;
   color: rgba(255, 255, 255, .5);
 }
 .sg__scale td{ color: var(--desc-on-dark); }
@@ -1908,24 +2578,25 @@ body.intro-locked{
 /* --- Demos de texto --- */
 .sg__demo{
   padding: clamp(1.2rem, 2.6vw, 1.8rem);
-  border-radius: var(--radius);
   background: var(--luz-de-errigal-100);
   margin-bottom: 1rem;
 }
 .sg__demo--dark{
-  background: var(--vacio-profundo-100);
+  background: var(--fondo-oscuro);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
 }
 .sg__desc-dark,
 .sg__desc-light{
-  max-width: 62ch;
+  max-width: 34rem;
   margin: 0;
-  font-size: var(--desc-size);
-  line-height: var(--desc-leading);
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  line-height: 1.38;
 }
 .sg__desc-dark{ color: var(--desc-on-dark); }
-.sg__desc-dark strong{ font-weight: 600; color: var(--luz-de-errigal-100); }
-.sg__desc-light{ color: var(--desc-on-light); }
+.sg__desc-light{ color: var(--text-ink); }
+.sg__desc-light strong{ font-weight: 500; color: var(--ink); }
 
 /* --- Botones y listas --- */
 .sg__row{
@@ -1940,12 +2611,14 @@ body.intro-locked{
   padding-left: 1.1rem;
   display: grid;
   gap: .7rem;
-  max-width: 68ch;
-  font-size: var(--desc-size-sm);
-  line-height: var(--desc-leading);
+  max-width: 40rem;
+  font-family: var(--text-font);
+  font-stretch: 75%;
+  font-size: var(--text-desc);
+  line-height: 1.38;
   color: var(--desc-on-dark);
 }
-.sg__list b{ color: var(--luz-de-errigal-100); font-weight: 600; }
+.sg__list b{ color: var(--luz-de-errigal-100); font-weight: 500; }
 
 .sg__back{ margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 .sg__foot{ justify-content: center; opacity: .6; }
@@ -1979,4 +2652,13 @@ body.intro-locked{
     transition-duration: .01ms !important;
   }
   .reveal{ opacity: 1; transform: none; }
+}
+
+
+/* Menú en móvil estrecho: con el desplegable "mis trabajos" el menú no
+   cabía en una línea. El botón de la intro se queda en el icono ↺
+   (lleva aria-label "Ver intro"). */
+@media (max-width: 520px){
+  .nav__replay-text{ display: none; }
+  .nav__replay{ padding-inline: .7em; }
 }

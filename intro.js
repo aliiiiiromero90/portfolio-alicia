@@ -183,17 +183,28 @@
       }
     });
 
+    /* duration: 1 en las dos, explícito. Sin él GSAP les pone 0.5 por
+       defecto, y como el aviso se apaga en 0.88 la línea temporal mide
+       1: el zoom acababa a MITAD del recorrido y la otra mitad era
+       scroll muerto, con la pantalla quieta, hasta que arrancaba el
+       vídeo. Parecía que la web se había quedado bloqueada. Ahora el
+       zoom ocupa todo el recorrido y el vídeo entra justo al acabar. */
+
     // La nave crece hasta que marco y negro se salen de pantalla
-    timeline.to(mask, { scale: CONFIG.windowZoom, ease: 'power2.in' }, 0);
+    timeline.to(mask, { scale: CONFIG.windowZoom, ease: 'power2.in', duration: 1 }, 0);
 
     // El fondo apenas se mueve: avanzamos nosotros, no huye el paisaje
-    timeline.to(portalImage, { scale: CONFIG.portalDrift, ease: 'none' }, 0);
+    timeline.to(portalImage, { scale: CONFIG.portalDrift, ease: 'none', duration: 1 }, 0);
 
     /* El aviso se mantiene durante toda la fase 1 y solo se apaga al
        final del recorrido, justo antes de que arranque el vídeo. Antes
        se desvanecía en el primer 15% del scroll y desaparecía casi
        nada más empezar a bajar. */
-    timeline.to(hint, { opacity: 0, duration: 0.12, ease: 'none' }, 0.88);
+    /* En móvil la ventana es más ancha que la pantalla: el marco negro
+       desaparece casi al empezar y el aviso se quedaba flotando encima
+       del collage claro, ilegible. Ahí se apaga mucho antes. */
+    var hintFadeAt = window.matchMedia('(max-width: 700px)').matches ? 0.1 : 0.88;
+    timeline.to(hint, { opacity: 0, duration: 0.12, ease: 'none' }, hintFadeAt);
 
     scrollTrigger = timeline.scrollTrigger;
   }
@@ -341,9 +352,56 @@
     var safety = window.setTimeout(finish, CONFIG.videoSafetyTimeout * 1000);
   }
 
-  // El vídeo se disuelve mientras el portfolio aparece por debajo.
+  /* Coloca la página en su sitio definitivo MIENTRAS el vídeo aún
+     tapa la pantalla entera (opacidad 1), antes de destaparla.
+
+     Antes esto se hacía al final del fundido: durante todo el fundido
+     la página de debajo seguía colocada como la dejó el recorrido de
+     la intro (medido a 1440x900: el menú a 588 px del borde superior y
+     el hero a 672 px, en la mitad de abajo), así que se veía aparecer
+     abajo y, al terminar, saltaba arriba de golpe.
+
+     Todo esto es síncrono: el navegador no pinta entre medias, así que
+     nada de lo que se mueve aquí llega a verse. */
+  /* Mientras el vídeo se funde, la página se queda arriba pase lo que
+     pase. Medido: el scroll se ponía a 0 sin problema, pero al quitar
+     el pin ScrollTrigger recalcula (refresh) y DEVUELVE el scroll a la
+     posición que tenía guardada (3000 px, el final de la intro), así
+     que el hero volvía a quedar fuera de la pantalla. El evento
+     'refresh' llega al final de ese recálculo, en el mismo instante,
+     antes de que se pinte nada: ahí se corrige. */
+  var holdTop = false;
+  ScrollTrigger.addEventListener('refresh', function () {
+    if (holdTop) forceTop();
+  });
+
+  function settleUnderVideo() {
+    holdTop = true;
+    if (scrollTrigger) {
+      // Quita el pin-spacer: el documento recupera su alto real
+      scrollTrigger.kill(true);
+      scrollTrigger = null;
+    }
+    // kill(true) devuelve la línea de tiempo de la fase 1 a su inicio
+    // (ventana sin zoom, foto visible, aviso encendido). Se repone el
+    // estado final en el mismo instante, antes de que se pinte nada.
+    gsap.set(mask, { scale: CONFIG.windowZoom });
+    gsap.set(portalImage, { opacity: 0 });
+    gsap.set(hint, { opacity: 0 });
+    // Fuera cualquier estilo que dejara el pin: el stage queda fijo a
+    // pantalla completa solo por su clase
+    gsap.set(stage, { clearProps: 'all' });
+    stage.classList.add('intro__stage--locked');
+    // La intro ya no ocupa sitio (el stage, fijo, sigue viéndose)
+    intro.style.height = '0';
+    forceTop();
+  }
+
+  // El vídeo se disuelve mientras el portfolio aparece por debajo,
+  // ya colocado en su sitio.
   function finishPhaseTwo() {
     hideSkip();
+    settleUnderVideo();
 
     // El portfolio se destapa YA, a la vez que el vídeo empieza a
     // irse. Esperar al final de la disolución dejaba un hueco visible
@@ -355,23 +413,15 @@
       duration: CONFIG.crossfadeDuration,
       ease: 'power1.inOut',
       onComplete: function () {
-        if (scrollTrigger) {
-          // revert completo: ya no hace falta nada del layout del pin,
-          // la intro entera va a quedar oculta a continuación
-          scrollTrigger.kill(true);
-          scrollTrigger = null;
-        }
-
         // La intro ha cumplido su cometido. `display:none` y no solo
-        // opacidad: si se quedara ocupando sitio en el documento
-        // (100vh) empujaría el header y el hero hacia abajo, y
-        // aparecerían fuera de la pantalla hasta volver a bajar —
-        // el mismo tipo de desajuste que el vídeo descentrado.
+        // opacidad, para que no quede nada suyo por encima de la web.
         intro.style.display = 'none';
+        intro.style.removeProperty('height');
         stage.classList.remove('intro__stage--locked');
-        window.scrollTo(0, 0);
-
+        forceTop();
         unlockScroll();
+        // Un fotograma de margen por si queda algún recálculo en cola
+        requestAnimationFrame(function () { holdTop = false; });
       }
     });
   }
@@ -466,6 +516,7 @@
     // Por si se llama después de que la intro ya hubiera terminado
     // (el enlace del menú): estaba oculta del todo y fijada a pantalla
     intro.style.removeProperty('display');
+    intro.style.removeProperty('height');
     stage.classList.remove('intro__stage--locked');
 
     portalVideo.pause();
@@ -551,6 +602,11 @@
     var previous = html.style.scrollBehavior;
     html.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
+    // Con el scroll bloqueado (`overflow:hidden` en html y body, durante
+    // el vídeo) Chrome ignora window.scrollTo: medido, seguía en 3000.
+    // Asignar scrollTop directamente sí funciona.
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
     html.style.scrollBehavior = previous;
   }
 

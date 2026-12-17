@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyectos webs — Alicia Romero Flores</title>
+<meta name="description" content="Proyectos web de Alicia Romero Flores: diseño de la home y del estilo visual, vistos en directo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5,300;62.5,800;75,400;75,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=71">
+</head>
+<body>
+
+<svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="fx-wave" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feColorMatrix in="shifted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+    <feColorMatrix in="warped" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="greenBlue"/>
+    <feComposite in="red" in2="greenBlue" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="sum"/>
+    <feComposite in="sum" in2="red" operator="in"/>
+  </filter>
+  <!-- Variante para texto OSCURO sobre fondo claro ("Mis trabajos"):
+       el texto casi no tiene canal rojo, así que la copia roja que baja
+       con la velocidad se pinta directamente (feFlood) con la forma del
+       texto desplazado, y el texto ondulado va encima. -->
+  <filter id="fx-wave-ink" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feFlood flood-color="#fd0000" result="redFill"/>
+    <feComposite in="redFill" in2="shifted" operator="in" result="ghost"/>
+    <feMerge>
+      <feMergeNode in="ghost"/>
+      <feMergeNode in="warped"/>
+    </feMerge>
+  </filter>
+</svg>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+
+    <div class="styleguide">
+      <a class="styleguide__btn" href="estilos.html" aria-describedby="styleguide-tip" aria-label="Explorar estilos usados en este portfolio">
+        <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+          <path d="M13.6 2.2 15.4 7.9 21.1 9.7 15.4 11.5 13.6 17.2 11.8 11.5 6.1 9.7 11.8 7.9Z"/>
+          <path d="M22.6 16.9 23.6 19.6 26.3 20.6 23.6 21.6 22.6 24.3 21.6 21.6 18.9 20.6 21.6 19.6Z"/>
+          <path d="M5.6 18.9 6.4 21.0 8.5 21.8 6.4 22.6 5.6 24.7 4.8 22.6 2.7 21.8 4.8 21.0Z"/>
+        </svg>
+      </a>
+      <span class="styleguide__tip" id="styleguide-tip" role="tooltip">Explorar estilos usados en este portfolio</span>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <!-- Con el ancla #home, intro.js se salta el vídeo y entra
+           directo al hero: volver del contacto no repite la intro -->
+      <a href="index.html#home" class="nav__link">Inicio</a>
+      <div class="nav__drop">
+        <button type="button" class="nav__link nav__drop-btn is-active" aria-expanded="false" aria-controls="nav-proyectos">Mis&nbsp;trabajos <span class="nav__caret" aria-hidden="true">▾</span></button>
+        <ul class="nav__menu" id="nav-proyectos">
+          <li><a class="nav__menu-link" href="webs.html">UX/UI web</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Fotomontaje</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Proyectos</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Redes sociales</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/222055449/Diseno-Imagen-Corporativa-Logotipos" target="_blank" rel="noopener noreferrer">Imagen corporativa</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Papelería</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/99580355/Proyecto-Booh-Food" target="_blank" rel="noopener noreferrer">Packaging</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Vinilos y gran formato</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/96336781/ILUSTRACIONES-ANIMADAS-(GIFS)" target="_blank" rel="noopener noreferrer">Gifs y animaciones</a></li>
+        </ul>
+      </div>
+      <a href="contacto.html" class="nav__link">Contacto</a>
+      <!-- Aquí no hay intro que rearrancar: se va a la home SIN ancla,
+           que es justo lo que la reproduce desde el principio -->
+      <a class="replay-chip nav__replay" aria-label="Ver intro" href="index.html">
+        <span aria-hidden="true">↺</span> <span class="nav__replay-text">Ver intro</span>
+      </a>
+    </nav>
+
+  </div>
+</header>
+
+<main id="main" class="webs-page">
+
+  <!-- Cabecera: solo el titular, en Humane rosa -->
+  <section class="webs-hero">
+    <h1 class="webs-hero__title">Proyectos webs</h1>
+  </section>
+
+  <!-- Una sección por web, en claro como "Mis trabajos". La web se carga
+       en directo dentro del marco (iframe) al acercarse a la pantalla, a
+       1920 px de ancho: a anchos menores algunas de estas webs estrechan
+       líneas. Sale su aviso de cookies: es de cada web, no se puede
+       quitar desde aquí. Para añadir otra: copiar una <section>. -->
+  <section class="webitem" data-url="https://www.koniecfilms.com/" data-mode="desktop">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>Koniec Films</h2>
+        <a class="replay-chip replay-chip--cta" href="https://www.koniecfilms.com/" target="_blank" rel="noopener noreferrer">visitar web ↗</a>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">Productora de cine especializada en animación, con narrativas visuales artísticas y emocionales.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> diseño de la home y creación del estilo visual de la web.</p>
+      </div>
+      <div class="webitem__view">
+        <div class="webitem__modes" role="group" aria-label="Ver versión">
+          <button type="button" data-mode="desktop" aria-pressed="true">ordenador</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">móvil</button>
+        </div>
+        <div class="browser">
+          <div class="browser__bar">
+            <span class="browser__url">www.koniecfilms.com</span>
+            <a class="browser__open" href="https://www.koniecfilms.com/" target="_blank" rel="noopener noreferrer">abrir ↗</a>
+          </div>
+          <div class="browser__screen">
+            <iframe title="Web de Koniec Films" tabindex="-1"></iframe>
+            <div class="browser__loading">cargando web…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="webitem" data-url="https://spyromusic.com/" data-mode="desktop">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>Spyro Music</h2>
+        <a class="replay-chip replay-chip--cta" href="https://spyromusic.com/" target="_blank" rel="noopener noreferrer">visitar web ↗</a>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">Management, booking, editorial y promotora de conciertos, con casi 20 años en el sector musical.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> diseño de la home y creación del estilo visual de la web.</p>
+      </div>
+      <div class="webitem__view">
+        <div class="webitem__modes" role="group" aria-label="Ver versión">
+          <button type="button" data-mode="desktop" aria-pressed="true">ordenador</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">móvil</button>
+        </div>
+        <div class="browser">
+          <div class="browser__bar">
+            <span class="browser__url">spyromusic.com</span>
+            <a class="browser__open" href="https://spyromusic.com/" target="_blank" rel="noopener noreferrer">abrir ↗</a>
+          </div>
+          <div class="browser__screen">
+            <iframe title="Web de Spyro Music" tabindex="-1"></iframe>
+            <div class="browser__loading">cargando web…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="webitem" data-url="https://www.elsotanolivesessions.es/" data-mode="desktop">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>El Sótano Live Sessions</h2>
+        <a class="replay-chip replay-chip--cta" href="https://www.elsotanolivesessions.es/" target="_blank" rel="noopener noreferrer">visitar web ↗</a>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">Producción audiovisual de sesiones musicales en directo para artistas y bandas.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> diseño de la home y creación del estilo visual de la web.</p>
+      </div>
+      <div class="webitem__view">
+        <div class="webitem__modes" role="group" aria-label="Ver versión">
+          <button type="button" data-mode="desktop" aria-pressed="true">ordenador</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">móvil</button>
+        </div>
+        <div class="browser">
+          <div class="browser__bar">
+            <span class="browser__url">www.elsotanolivesessions.es</span>
+            <a class="browser__open" href="https://www.elsotanolivesessions.es/" target="_blank" rel="noopener noreferrer">abrir ↗</a>
+          </div>
+          <div class="browser__screen">
+            <iframe title="Web de El Sótano Live Sessions" tabindex="-1"></iframe>
+            <div class="browser__loading">cargando web…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="webitem" data-url="https://www.albaojarapsicologia.es/" data-mode="desktop">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>Alba Ojara Psicología</h2>
+        <a class="replay-chip replay-chip--cta" href="https://www.albaojarapsicologia.es/" target="_blank" rel="noopener noreferrer">visitar web ↗</a>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">Psicóloga especializada en trauma, apego y EMDR, con terapia online y presencial.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> diseño de la home y creación del estilo visual de la web.</p>
+      </div>
+      <div class="webitem__view">
+        <div class="webitem__modes" role="group" aria-label="Ver versión">
+          <button type="button" data-mode="desktop" aria-pressed="true">ordenador</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">móvil</button>
+        </div>
+        <div class="browser">
+          <div class="browser__bar">
+            <span class="browser__url">www.albaojarapsicologia.es</span>
+            <a class="browser__open" href="https://www.albaojarapsicologia.es/" target="_blank" rel="noopener noreferrer">abrir ↗</a>
+          </div>
+          <div class="browser__screen">
+            <iframe title="Web de Alba Ojara Psicología" tabindex="-1"></iframe>
+            <div class="browser__loading">cargando web…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="webitem">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>App Dique Fest</h2>
+        <div class="webitem__ctas">
+          <a class="replay-chip replay-chip--cta" href="https://www.figma.com/proto/AlytWfHoBbYNnMdZJCzr5B/Dique-Festival---Main?page-id=1%253A98&amp;type=design&amp;node-id=30-1556&amp;viewport=104%252C349%252C0.08&amp;t=VjoUtwWK0jLSCM7y-8&amp;scaling=scale-down&amp;starting-point-node-id=30%253A1556&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">ver prototipo ↗</a>
+          <a class="replay-chip" href="https://www.figma.com/design/AlytWfHoBbYNnMdZJCzr5B/Dique-Festival---Main?node-id=0-1&amp;t=JYVf2iBs0BLRcABa-1" target="_blank" rel="noopener noreferrer">documentación ux/ui ↗</a>
+        </div>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">App para un festival de música: line up, horarios por escenario, entradas, mapa y perfil.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> benchmark, user personas, user flow, wireframes y design system en Figma.</p>
+      </div>
+      <div class="uxapp">
+        <img class="uxapp__img" src="assets/ux/dique-1.jpg" alt="App Dique Fest: line up y ficha de artista" loading="lazy" width="1200" height="1200">
+        <img class="uxapp__img" src="assets/ux/dique-2.jpg" alt="App Dique Fest: pantallas de la app" loading="lazy" width="1200" height="1200">
+        <img class="uxapp__img uxapp__img--wide" src="assets/ux/dique-3.jpg" alt="App Dique Fest: inicio, registro y login" loading="lazy" width="1920" height="1080">
+      </div>
+    </div>
+  </section>
+
+  <!-- Más webs (de Behance). Cada tarjeta abre su prototipo
+       interactivo de Figma en otra pestaña. Para añadir una web:
+       copiar un <li class="uxcard"> y su imagen en assets/ux. -->
+  <section class="webitem">
+    <div class="wrap">
+      <header class="webitem__head">
+        <h2 class="webitem__name" data-split data-distort>Más webs</h2>
+      </header>
+      <div class="webitem__text">
+        <p class="webitem__desc">Diseños de home para distintas marcas, cada uno con su prototipo interactivo.</p>
+        <p class="webitem__role"><strong>Mi trabajo:</strong> diseño UX/UI en Figma, de la estructura al estilo visual.</p>
+      </div>
+      <ul class="uxgrid">
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-706&amp;viewport=208%252C123%252C0.05&amp;t=JCnMq3PmRRR10aek-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-burger-la-cala.jpg" alt="Diseño de la home de Burger La Cala en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Burger La Cala</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-4976&amp;viewport=20%252C160%252C0.05&amp;t=IgyCtdsTj3GpKPRC-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-shipsted.jpg" alt="Diseño de la home de Shipsted en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Shipsted</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-2246&amp;viewport=20%252C160%252C0.05&amp;t=IgyCtdsTj3GpKPRC-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-sara-gutierrez.jpg" alt="Diseño de la home de Sara Gutiérrez Dermoestética en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Sara Gutiérrez Dermoestética</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-193&amp;viewport=265%252C148%252C0.05&amp;t=es4Tr9n7fmcS7FcV-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-toldos-costa.jpg" alt="Diseño de la home de Toldos Costa en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Toldos Costa</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-4058&amp;viewport=265%252C148%252C0.05&amp;t=Cp1QEPaIDh9rxMR2-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-hospital-veterinario.jpg" alt="Diseño de la home de Hospital Veterinario en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Hospital Veterinario</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+        <li class="uxcard">
+          <a class="uxcard__link" href="https://www.figma.com/proto/3lzcDA27TaaxTyLZ2ZEk4V/Dise%25C3%25B1os-Home-web?page-id=0%253A1&amp;node-id=1-4684&amp;viewport=265%252C148%252C0.05&amp;t=1juTHPB5AGfSPbvl-8&amp;scaling=scale-down-width&amp;content-scaling=fixed&amp;hide-ui=1" target="_blank" rel="noopener noreferrer">
+            <span class="uxcard__img"><img src="assets/ux/home-ankersmit.jpg" alt="Diseño de la home de Ankersmit en Figma" loading="lazy" width="1800" height="1200"></span>
+            <span class="uxcard__name">Ankersmit</span>
+            <span class="uxcard__cta">ver prototipo ↗</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner contact-page__foot">
+    <span>Alicia Romero Flores</span>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="script.js?v=71"></script>
+<script>
+/* Proyectos webs: cada web se ve a su tamaño real dentro del marco y
+   se encoge con transform para caber. Ordenador a 1920 × 1080 (a menos
+   ancho algunas de estas webs estrechan líneas); móvil a 390 × 844. */
+(function () {
+  var SIZES = { desktop: [1920, 1080], mobile: [390, 844] };
+  var narrow = window.matchMedia('(max-width: 900px)');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.webitem[data-url]'));
+
+  function fit(item) {
+    var mode = narrow.matches ? 'mobile' : item.dataset.mode;
+    item.dataset.mode = mode;
+    var screen = item.querySelector('.browser__screen');
+    var frame = item.querySelector('iframe');
+    var size = SIZES[mode];
+    var scale = screen.clientWidth / size[0];
+    if (!scale) return;
+    frame.style.width = size[0] + 'px';
+    frame.style.height = (screen.clientHeight / scale) + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+  }
+
+  items.forEach(function (item) {
+    var frame = item.querySelector('iframe');
+    frame.addEventListener('load', function () {
+      if (frame.src) item.classList.add('is-loaded');
+    });
+    item.querySelectorAll('.webitem__modes button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        item.dataset.mode = btn.dataset.mode;
+        item.querySelectorAll('.webitem__modes button').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        fit(item);
+      });
+    });
+  });
+
+  // Cada web solo se carga al acercarse a la pantalla
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var frame = entry.target.querySelector('iframe');
+      if (!frame.src) frame.src = entry.target.dataset.url;
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: '300px 0px' });
+
+  // Reajustar cada vez que el marco cambia de tamaño (cambio de modo,
+  // que va animado, o ventana redimensionada)
+  var ro = new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) { fit(entry.target.closest('.webitem')); });
+  });
+
+  items.forEach(function (item) {
+    fit(item);
+    io.observe(item);
+    ro.observe(item.querySelector('.browser__screen'));
+  });
+  narrow.addEventListener('change', function () { items.forEach(fit); });
+})();
+</script>
+</body>
+</html>

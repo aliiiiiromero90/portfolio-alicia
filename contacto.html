@@ -7,8 +7,8 @@
 <meta name="description" content="Contacto de Alicia Romero Flores, diseñadora gráfica y UX/UI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5,300;62.5,800;75,400;75,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=71">
 </head>
 <body>
 
@@ -33,11 +33,25 @@
       <!-- Con el ancla #home, intro.js se salta el vídeo y entra
            directo al hero: volver del contacto no repite la intro -->
       <a href="index.html#home" class="nav__link">Inicio</a>
+      <div class="nav__drop">
+        <button type="button" class="nav__link nav__drop-btn" aria-expanded="false" aria-controls="nav-proyectos">Mis&nbsp;trabajos <span class="nav__caret" aria-hidden="true">▾</span></button>
+        <ul class="nav__menu" id="nav-proyectos">
+          <li><a class="nav__menu-link" href="webs.html">UX/UI web</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Fotomontaje</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Proyectos</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Redes sociales</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/222055449/Diseno-Imagen-Corporativa-Logotipos" target="_blank" rel="noopener noreferrer">Imagen corporativa</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Papelería</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/99580355/Proyecto-Booh-Food" target="_blank" rel="noopener noreferrer">Packaging</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Vinilos y gran formato</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/96336781/ILUSTRACIONES-ANIMADAS-(GIFS)" target="_blank" rel="noopener noreferrer">Gifs y animaciones</a></li>
+        </ul>
+      </div>
       <a href="contacto.html" class="nav__link is-active">Contacto</a>
       <!-- Aquí no hay intro que rearrancar: se va a la home SIN ancla,
            que es justo lo que la reproduce desde el principio -->
-      <a class="replay-chip nav__replay" href="index.html">
-        <span aria-hidden="true">↺</span> Ver intro
+      <a class="replay-chip nav__replay" aria-label="Ver intro" href="index.html">
+        <span aria-hidden="true">↺</span> <span class="nav__replay-text">Ver intro</span>
       </a>
     </nav>
 
@@ -130,6 +144,7 @@
   </svg>
 </button>
 
-<script src="script.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="script.js?v=71"></script>
 </body>
 </html>

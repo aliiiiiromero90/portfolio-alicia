@@ -7,8 +7,8 @@
 <meta name="description" content="Portfolio de Alicia Romero Flores. Diseñadora gráfica y UX/UI. Ilustración, fotografía, vídeo e inteligencia artificial al servicio de la creatividad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5,300;62.5,800;75,400;75,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=71">
 <script>
   /* Va aquí, en el <head>, y no en intro.js: ScrollTrigger guarda el
      valor de history.scrollRestoration cuando arranca y lo restaura
@@ -21,6 +21,48 @@
 </script>
 </head>
 <body>
+
+<!-- Filtro de la onda del texto grande del hero: la versión SVG del
+     shader de post-procesado del demo de Codrops. Es una PLANTILLA:
+     initManifesto (script.js) la clona para cada párrafo, le dibuja el
+     mapa de la onda y mueve los valores según el scroll.
+
+       1. feImage (mapa): dos ondas seno, una en el canal rojo (empuja
+          en horizontal, cambia de arriba a abajo) y otra en el verde
+          (empuja en vertical, cambia de izquierda a derecha). Va
+          anclado a la PANTALLA, así el texto atraviesa la onda al subir.
+       2. feDisplacementMap: dobla el texto según ese mapa. `scale` =
+          intensidad, proporcional a la velocidad del scroll.
+       3. El canal rojo se separa y baja (fx-wave-red) y el resultado
+          se recorta por la forma de ese rojo, como el `alpha = r` del
+          shader: aparece una copia roja DEBAJO del texto.
+     Parado, el filtro se quita y el texto queda nítido. -->
+<svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="fx-wave" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feColorMatrix in="shifted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+    <feColorMatrix in="warped" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="greenBlue"/>
+    <feComposite in="red" in2="greenBlue" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="sum"/>
+    <feComposite in="sum" in2="red" operator="in"/>
+  </filter>
+  <!-- Variante para texto OSCURO sobre fondo claro ("Mis trabajos"):
+       el texto casi no tiene canal rojo, así que la copia roja que baja
+       con la velocidad se pinta directamente (feFlood) con la forma del
+       texto desplazado, y el texto ondulado va encima. -->
+  <filter id="fx-wave-ink" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feFlood flood-color="#fd0000" result="redFill"/>
+    <feComposite in="redFill" in2="shifted" operator="in" result="ghost"/>
+    <feMerge>
+      <feMergeNode in="ghost"/>
+      <feMergeNode in="warped"/>
+    </feMerge>
+  </filter>
+</svg>
 
 <a class="skip-link" href="#main">Saltar al contenido</a>
 
@@ -86,9 +128,23 @@
 
     <nav class="nav" aria-label="Navegación principal">
       <a href="#home" class="nav__link is-active">Inicio</a>
+      <div class="nav__drop">
+        <button type="button" class="nav__link nav__drop-btn" aria-expanded="false" aria-controls="nav-proyectos">Mis&nbsp;trabajos <span class="nav__caret" aria-hidden="true">▾</span></button>
+        <ul class="nav__menu" id="nav-proyectos">
+          <li><a class="nav__menu-link" href="webs.html">UX/UI web</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Fotomontaje</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Proyectos</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Redes sociales</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/222055449/Diseno-Imagen-Corporativa-Logotipos" target="_blank" rel="noopener noreferrer">Imagen corporativa</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Papelería</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/99580355/Proyecto-Booh-Food" target="_blank" rel="noopener noreferrer">Packaging</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Vinilos y gran formato</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/96336781/ILUSTRACIONES-ANIMADAS-(GIFS)" target="_blank" rel="noopener noreferrer">Gifs y animaciones</a></li>
+        </ul>
+      </div>
       <a href="contacto.html" class="nav__link">Contacto</a>
-      <button type="button" class="replay-chip nav__replay" id="nav-replay">
-        <span aria-hidden="true">↺</span> Ver intro
+      <button type="button" class="replay-chip nav__replay" aria-label="Ver intro" id="nav-replay">
+        <span aria-hidden="true">↺</span> <span class="nav__replay-text">Ver intro</span>
       </button>
     </nav>
 
@@ -104,17 +160,21 @@
 
     <div class="wrap hero__grid">
 
-      <!-- Envoltorio aparte: sigue al ratón por toda la sección. El
+      <!-- Primera pantalla: solo el avatar y el título, en grande y
+           centrados en lo que se ve al llegar. El texto de presentación
+           empieza debajo y aparece al hacer scroll. -->
+      <div class="hero__first">
+
+        <!-- Envoltorio aparte: sigue al ratón por toda la sección. El
            avatar en sí mantiene su propio transform de hover (subida
            + escala), así que no compiten por la misma propiedad. -->
-      <div class="avatar-follow" id="avatarFollow">
+        <div class="avatar-follow" id="avatarFollow">
         <div class="avatar" id="avatar" title="Pásame el ratón por encima">
           <img class="avatar__img avatar__img--a" src="assets/avatar-alien.png" alt="Ilustración de un alien rosa con gafas de sol, avatar de Alicia" width="291" height="291">
           <img class="avatar__img avatar__img--b" src="assets/avatar-foto.png" alt="Retrato de Alicia Romero Flores" width="291" height="291">
         </div>
-      </div>
+        </div>
 
-      <div class="hero__content">
         <h1 class="hero__title">
           <span class="hero__hello">¡Hola! Soy Alicia,</span>
           <!-- Sin barrido: ya tiene su propia animación (las frases que
@@ -126,12 +186,27 @@
             <span class="rotator__item">un alien rosa</span>
           </span>
         </h1>
+      </div>
 
-        <div class="hero__text">
-          <p>Trabajo entre el <strong>diseño gráfico y el UX/UI</strong>, y durante estos años he desarrollado proyectos de identidad, ilustración, fotografía, vídeo, interfaces, campañas y comunicación visual en formatos muy distintos. Me gusta experimentar, aprender herramientas nuevas y encontrar la forma visual de contar cada idea, mezclando <strong>diseño, comunicación y bastante curiosidad</strong>. Actualmente trabajo mucho con <strong>Inteligencia Artificial</strong>, una herramienta que ha cambiado mi forma de diseñar y explorar ideas, aunque sigo creyendo que <strong>las herramientas evolucionan y el criterio es lo que marca la diferencia</strong>.</p>
+      <div class="hero__content">
+
+        <!-- Texto de presentación al estilo del demo de texto WebGL de
+             Codrops: cada línea sube al entrar en pantalla y todo el
+             bloque se ondula según la velocidad del scroll.
+
+             Tres párrafos, todos al tamaño de los párrafos del demo y
+             con el mismo hueco entre ellos y con el título. Las frases
+             clave van en <strong> (mismo rosa). Sigue siendo texto HTML
+             normal (lo leen buscadores y lectores de pantalla); la
+             coreografía está en script.js (initManifesto) y la
+             distorsión en el filtro SVG de arriba. -->
+        <div class="manifesto" data-distort>
+          <p class="manifesto__p">Trabajo entre el <strong>diseño gráfico y el UX/UI</strong>, y durante estos años he desarrollado proyectos de identidad, ilustración, fotografía, vídeo, interfaces, campañas y comunicación visual en formatos muy distintos.</p>
+          <p class="manifesto__p">Me gusta experimentar, aprender herramientas nuevas y encontrar la forma visual de contar cada idea, mezclando <strong>diseño, comunicación y bastante curiosidad.</strong></p>
+          <p class="manifesto__p">Actualmente trabajo mucho con <strong>Inteligencia Artificial</strong>, una herramienta que ha cambiado mi forma de diseñar y explorar ideas, aunque sigo creyendo que <strong>las herramientas evolucionan y el criterio es lo que marca la diferencia.</strong></p>
         </div>
 
-        <a class="replay-chip replay-chip--cta" href="#contacto">¿Hablamos?</a>
+        <a class="replay-chip replay-chip--cta manifesto__cta" href="#contacto">¿Hablamos?</a>
       </div>
 
     </div>
@@ -147,18 +222,23 @@
 
       <div class="works__col">
 
-        <div class="works__panels">
+        <!-- data-distort="ink": los nombres de los trabajos (títulos, con
+             data-split) llevan el mismo efecto que el texto del hero,
+             con la variante de filtro para texto oscuro. Las
+             descripciones van sin efecto, para leerse tranquilas. -->
+        <div class="works__panels" data-distort="ink">
 
           <article class="works__panel">
-            <h3 class="works__name">UX/UI web</h3>
+            <h3 class="works__name" data-split>UX/UI web</h3>
             <div class="works__body">
               <p class="works__desc">Landings, sitios corporativos y producto digital, de la estructura al último detalle.</p>
               <p class="works__desc">Arquitectura, prototipos y sistemas de componentes en Figma, cuidando que funcione igual en móvil que en escritorio.</p>
             </div>
+            <a class="replay-chip replay-chip--cta works__cta" href="webs.html">ver proyectos web</a>
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Fotomontaje</h3>
+            <h3 class="works__name" data-split>Fotomontaje</h3>
             <div class="works__body">
               <p class="works__desc">Antes de que la IA generara mundos en segundos, nos tocaba inventarlos en Photoshop.</p>
               <p class="works__desc">Años de collages digitales mezclando fotografía, ilustración, textura y color. Fue bonito mientras duró.</p>
@@ -166,7 +246,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Proyectos</h3>
+            <h3 class="works__name" data-split>Proyectos</h3>
             <div class="works__body">
               <p class="works__desc">Proyectos que empezaron siendo una cosa y acabaron convirtiéndose en veinte.</p>
               <p class="works__desc">Marca, redes, cartelería, packaging, merchandising e imprenta: todo lo que hace que una marca deje de ser solo un logo.</p>
@@ -174,7 +254,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Redes sociales</h3>
+            <h3 class="works__name" data-split>Redes sociales</h3>
             <div class="works__body">
               <p class="works__desc">He diseñado muchas, muchas publicaciones. Para restaurantes, inmobiliarias, ocio y también para proyectos propios.</p>
               <p class="works__desc">Campañas, fotografía, vídeo, stories y feeds con personalidad publicación tras publicación.</p>
@@ -182,7 +262,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Imagen corporativa</h3>
+            <h3 class="works__name" data-split>Imagen corporativa</h3>
             <div class="works__body">
               <p class="works__desc">Logotipo, paleta, tipografías y aplicaciones: no solo una imagen, todo el lenguaje que la acompaña.</p>
               <p class="works__desc">Pienso la identidad como algo vivo, capaz de adaptarse a cualquier formato sin perder personalidad.</p>
@@ -190,7 +270,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Papelería</h3>
+            <h3 class="works__name" data-split>Papelería</h3>
             <div class="works__body">
               <p class="works__desc">La identidad también vive en los pequeños formatos: tarjetas, carpetas, dosieres, invitaciones y acreditaciones.</p>
               <p class="works__desc">Obligan a pensar en materiales y acabados, y convierten una marca digital en algo que se puede tocar.</p>
@@ -198,7 +278,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Packaging</h3>
+            <h3 class="works__name" data-split>Packaging</h3>
             <div class="works__body">
               <p class="works__desc">Envases y etiquetas adaptando cada marca al formato, los materiales y la impresión.</p>
               <p class="works__desc">Un buen packaging no basta con que sea bonito: tiene que reconocerse, comunicar y funcionar.</p>
@@ -206,7 +286,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Vinilos y gran formato</h3>
+            <h3 class="works__name" data-split>Vinilos y gran formato</h3>
             <div class="works__body">
               <p class="works__desc">Fachadas, escaparates, vehículos, autobuses y señalética.</p>
               <p class="works__desc">Aquí el diseño cambia de escala: tiene que funcionar a distancia y sobre superficies muy distintas. Es ver una identidad salir de la pantalla y ocupar un espacio real.</p>
@@ -214,7 +294,7 @@
           </article>
 
           <article class="works__panel">
-            <h3 class="works__name">Gifs y animaciones</h3>
+            <h3 class="works__name" data-split>Gifs y animaciones</h3>
             <div class="works__body">
               <p class="works__desc">Empecé montando gifs fotograma a fotograma en Photoshop, con mucha paciencia.</p>
               <p class="works__desc">Después llegó After Effects, y hoy la IA: logotipos en movimiento, transiciones y piezas para redes en una fracción del tiempo.</p>
@@ -223,12 +303,19 @@
 
         </div>
 
+        <!-- El resto de trabajos (diseño gráfico) viven en Behance: un solo
+             botón al final en vez de uno repetido en cada panel -->
+        <div class="works__more">
+          <p class="works__more-text">Fotomontaje, marca, packaging, redes y mucho más.</p>
+          <a class="replay-chip replay-chip--cta works__cta" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">ver todo en Behance ↗</a>
+        </div>
+
       </div>
 
       <!-- Queda fija mientras pasan los paneles. Las imágenes van
            apiladas: la de arriba se recorta para dejar ver la siguiente. -->
       <div class="works__sticky">
-        <h2 class="works__title">Mis trabajos</h2>
+        <h2 class="works__title" data-split data-distort="ink">Mis trabajos</h2>
         <div class="works__frame" id="works-frame">
           <img class="works__img" src="assets/Mis trabajos/ux_ui_web.png"
                alt="Interfaz de app de festival diseñada en Figma">
@@ -242,7 +329,7 @@
                alt="Proyecto de identidad corporativa: logotipo, paleta y recursos gráficos">
           <img class="works__img" src="assets/Mis trabajos/papeleria.png"
                alt="Piezas de papelería corporativa: tarjetas, carpetas y dosieres">
-          <img class="works__img" src="assets/Mis trabajos/packaging.png"
+          <img class="works__img" src="assets/Mis trabajos/packaging.jpg"
                alt="Diseño de packaging: envases y etiquetas de producto">
           <img class="works__img" src="assets/Mis trabajos/vinilos.jpeg"
                alt="Diseño de gran formato aplicado a vinilos y rotulación">
@@ -250,15 +337,6 @@
                alt="Gif animado diseñado para redes sociales">
         </div>
 
-        <div class="badge" aria-hidden="true">
-          <svg class="badge__ring" viewBox="0 0 200 200">
-            <defs>
-              <path id="badgeCircle" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/>
-            </defs>
-            <text><textPath href="#badgeCircle" startOffset="0">ALICIA ROMERO FLORES · DISEÑO GRÁFICO · UX / UI · </textPath></text>
-          </svg>
-          <span class="badge__core"></span>
-        </div>
       </div>
 
     </div>
@@ -269,11 +347,14 @@
     <div class="wrap">
 
       <div class="section-head">
-        <h2 class="h-display reveal">Mi experiencia<br><span class="pink">profesional</span></h2>
+        <h2 class="h-display reveal" data-distort="ink">Mi experiencia<br><span class="pink">profesional</span></h2>
         <a class="replay-chip replay-chip--cta reveal" href="#contacto">Saber más</a>
       </div>
 
-      <ol class="timeline reveal">
+      <!-- data-distort="ink": el puesto de cada ficha (título, con
+           data-split) lleva el mismo efecto que "Mis trabajos". Empresa,
+           descripción y fecha van sin efecto. -->
+      <ol class="timeline reveal" data-distort="ink">
 
         <li class="exp-card">
           <div class="exp-card__panel" tabindex="0">
@@ -283,13 +364,13 @@
                 <img src="assets/Mi experiencia profesional/solbyte.svg" alt="">
               </span>
             </span>
-            <h3 class="exp-card__role">Diseño UX/UI</h3>
+            <h3 class="exp-card__role" data-split>Diseño UX/UI</h3>
             <p class="exp-card__org">Solbyte<br>Desarrollo de Software y App</p>
             <div class="exp-card__detail">
               <div class="exp-card__detail-inner">
                 <span class="exp-card__sep" aria-hidden="true">—</span>
-                <p class="exp-card__desc">Diseño de landings y experiencias web en Figma, creación de logotipos, piezas gráficas, contenido para redes y comunicación directa con cliente. Uso habitual de IA aplicada al diseño, con herramientas como Claude, ChatGPT, Nano Banana, Seedance y otros generadores de imagen y vídeo.</p>
-                <p class="exp-card__date">Junio 2023 – Actualidad</p>
+                <p class="exp-card__desc">Diseño UX/UI de webs y apps en Figma, y diseño gráfico: logotipos, piezas gráficas y contenido para redes. En el último año me he especializado en IA aplicada al diseño, con Claude y otras herramientas de generación de imagen y vídeo.</p>
+                <p class="exp-card__date">Junio 2023 – Diciembre 2026</p>
               </div>
             </div>
           </div>
@@ -303,7 +384,7 @@
                 <img src="assets/Mi experiencia profesional/besoccer.svg" alt="">
               </span>
             </span>
-            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <h3 class="exp-card__role" data-split>Diseño Gráfico</h3>
             <p class="exp-card__org">BeSoccer<br>Resultados de Fútbol</p>
             <div class="exp-card__detail">
               <div class="exp-card__detail-inner">
@@ -323,7 +404,7 @@
                 <img src="assets/Mi experiencia profesional/booh!.svg" alt="">
               </span>
             </span>
-            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <h3 class="exp-card__role" data-split>Diseño Gráfico</h3>
             <p class="exp-card__org">BOOH!<br>Centro Urbano “Bright Kitchens”</p>
             <div class="exp-card__detail">
               <div class="exp-card__detail-inner">
@@ -343,7 +424,7 @@
                 <img src="assets/Mi experiencia profesional/diseñografico.svg" alt="">
               </span>
             </span>
-            <h3 class="exp-card__role">Diseño Gráfico</h3>
+            <h3 class="exp-card__role" data-split>Diseño Gráfico</h3>
             <p class="exp-card__org">Freelancer</p>
             <div class="exp-card__detail">
               <div class="exp-card__detail-inner">
@@ -363,7 +444,7 @@
                 <img src="assets/Mi experiencia profesional/tangoestudio.svg" alt="">
               </span>
             </span>
-            <h3 class="exp-card__role">Diseño Gráfico <span class="soft">(Prácticas)</span></h3>
+            <h3 class="exp-card__role" data-split>Diseño Gráfico <span class="soft">(Prácticas)</span></h3>
             <p class="exp-card__org">Tango<br>Estudio de Diseño</p>
             <div class="exp-card__detail">
               <div class="exp-card__detail-inner">
@@ -392,7 +473,7 @@
     <div class="roto__head reveal">
       <h2 class="roto__heading">
         Mi formación<br>
-        <span class="roto__heading-violet">en diseño</span> <span class="roto__heading-pink">y más</span>
+        <span class="roto__heading-accent">en diseño</span> <span class="roto__heading-pink">y más</span>
       </h2>
     </div>
 
@@ -402,20 +483,22 @@
     <!-- Viñeta: oscurece los bordes para que destaque la pieza del centro -->
     <div class="roto__veil" aria-hidden="true"></div>
 
-    <!-- Titulares: una sola línea, sincronizada con las piezas -->
+    <!-- Titulares: una sola línea, sincronizada con las piezas.
+         data-distort: la misma onda con la velocidad del scroll que el
+         texto del hero (cada titular con su propio filtro). -->
     <div class="roto__mark">
       <div class="roto__mark-track" id="roto-mark">
-        <span class="roto__title">Especialista en UX-UI</span>
+        <span class="roto__title" data-distort>Especialista en UX-UI</span>
         <span class="roto__sep" aria-hidden="true">/</span>
-        <span class="roto__title">Márketing Digital y Branding</span>
+        <span class="roto__title" data-distort>Márketing Digital y Branding</span>
         <span class="roto__sep" aria-hidden="true">/</span>
-        <span class="roto__title">Máster en Diseño Gráfico</span>
+        <span class="roto__title" data-distort>Máster en Diseño Gráfico</span>
         <span class="roto__sep" aria-hidden="true">/</span>
-        <span class="roto__title">Licenciatura Bellas Artes</span>
+        <span class="roto__title" data-distort>Licenciatura Bellas Artes</span>
         <span class="roto__sep" aria-hidden="true">/</span>
         <!-- Texto, no enlace: ocupa el centro de la pantalla justo donde
              se arrastra la galaxia. El enlace lo lleva el botón. -->
-        <span class="roto__title">Hay más ahí fuera</span>
+        <span class="roto__title" data-distort>Hay más ahí fuera</span>
       </div>
     </div>
 
@@ -433,7 +516,9 @@
       <a class="replay-chip replay-chip--cta roto__cta-btn" href="contacto.html">Iniciar primer contacto</a>
     </div>
 
-    <!-- 5 piezas. Para meter la foto: un <img> dentro de su .roto__box -->
+    <!-- 5 piezas. Para meter la foto: un <img> dentro de su .roto__box.
+         Sin onda: con el filtro se veía una línea/marco en el borde de
+         las fotos al hacer scroll. -->
     <div class="roto__gallery" id="roto-gallery">
       <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/UXUI.jpeg" alt="Especialista en UX-UI"></div></div>
       <div class="roto__item"><div class="roto__box"><img src="assets/Mi formación en diseño y más/MARKETINGDIGITAL.jpeg" alt="Márketing Digital y Branding"></div></div>
@@ -453,6 +538,8 @@
 <footer class="site-footer" id="contacto">
   <div class="site-footer__inner">
 
+    <!-- Redes: Instagram y Behance, juntas a la izquierda -->
+    <div class="socials">
     <a class="social" href="https://instagram.com/vomitosaa" target="_blank" rel="noopener noreferrer">
       <span class="social__icon" aria-hidden="true">
         <svg viewBox="0 0 46 46">
@@ -463,6 +550,18 @@
       </span>
       <span class="social__handle">@vomitosaa</span>
     </a>
+    <a class="social" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">
+      <span class="social__icon" aria-hidden="true">
+        <!-- Logo de Behance (assets/contacto/behance.svg) sin el círculo,
+             dentro del mismo marco redondeado que el de Instagram -->
+        <svg viewBox="0 0 46 46">
+          <rect x="4" y="4" width="38" height="38" rx="11"/>
+          <path class="social__dot" fill-rule="evenodd" transform="translate(23 23) scale(1.12) translate(-23 -23)" d="M19.8278 21.4498C19.5325 21.6607 19.1529 21.7873 18.6888 21.7873H16.0733V19.0452H18.5201C18.7732 19.0452 18.9841 19.0452 19.195 19.0874C19.406 19.1296 19.5747 19.214 19.7434 19.2983C19.9122 19.4249 20.0387 19.5514 20.1231 19.7202C20.2075 19.8889 20.2497 20.142 20.2497 20.3951C20.2497 20.8592 20.1231 21.2389 19.8278 21.4498Z M19.5325 26.6808C19.3216 26.723 19.0685 26.7652 18.8154 26.7652H16.0733V23.5169H18.8576C19.406 23.5169 19.87 23.6434 20.2075 23.8965C20.545 24.1918 20.7137 24.6137 20.7137 25.2043C20.7137 25.4996 20.6293 25.7527 20.545 25.9636C20.4184 26.1746 20.2919 26.3011 20.1231 26.4277C19.9544 26.5542 19.7434 26.6386 19.5325 26.6808Z M28.3071 21.8295C28.8555 21.8295 29.3195 21.9982 29.6148 22.2935C29.9101 22.5888 30.1211 23.0106 30.2054 23.6434H26.4087C26.4087 23.5036 26.4377 23.3639 26.4716 23.2001C26.4786 23.1662 26.4859 23.1312 26.4931 23.095C26.5353 22.8841 26.6197 22.6732 26.7884 22.5044C26.9572 22.3357 27.1259 22.1669 27.379 22.0404C27.6321 21.9138 27.9274 21.8295 28.3071 21.8295Z M20.545 17.2312C20.0809 17.1047 19.5747 17.0625 19.0263 17.0625H13.5V28.7057H19.1528C19.6591 28.7057 20.1653 28.6213 20.6715 28.4948C21.1778 28.3682 21.6418 28.1573 22.0215 27.9042C22.4011 27.651 22.7386 27.2714 22.9495 26.8495C23.1605 26.4277 23.287 25.9214 23.287 25.3308C23.287 24.6137 23.0761 23.9809 22.7386 23.4747C22.4011 22.9685 21.8527 22.5888 21.1356 22.3779C21.6418 22.1248 22.0636 21.7873 22.3168 21.4076C22.6121 21.0279 22.7386 20.5217 22.7386 19.9311C22.7386 19.4249 22.6542 18.9608 22.4855 18.5812C22.3168 18.2015 22.0636 17.9062 21.7262 17.6953C21.3887 17.4844 21.009 17.3156 20.545 17.2312ZM28.4758 27.2292C27.8009 27.2292 27.2946 27.0605 26.9572 26.723C26.6197 26.3855 26.3666 25.7527 26.3666 25.0777H32.4834C32.5256 24.4028 32.4834 23.8122 32.3991 23.2216C32.2303 22.631 31.9772 22.0826 31.6397 21.6185C31.3023 21.1123 30.8804 20.7748 30.332 20.4795C29.7836 20.1842 29.1508 20.0577 28.4336 20.0577C27.7587 20.0577 27.2103 20.1842 26.6619 20.3951C26.1556 20.6061 25.6916 20.9436 25.3119 21.3232C24.9323 21.7451 24.637 22.2091 24.426 22.7575C24.2151 23.3059 24.1307 23.8965 24.1307 24.5293C24.1307 25.2043 24.2151 25.7949 24.426 26.3433C24.5948 26.8917 24.8901 27.3557 25.2697 27.7354C25.6494 28.1573 26.0713 28.4526 26.6197 28.6635C27.1681 28.8744 27.7587 29.001 28.4336 29.001C29.4039 29.001 30.2054 28.7479 30.8804 28.326C31.5554 27.862 32.0616 27.1448 32.3991 26.1324H30.332C30.2476 26.3855 30.0367 26.6386 29.6992 26.8917C29.3617 27.1026 28.9399 27.2292 28.4758 27.2292ZM30.6273 17.864H25.9025V19.003H30.6273V17.864Z"/>
+        </svg>
+      </span>
+      <span class="social__handle">Behance</span>
+    </a>
+    </div>
 
     <div class="contact">
       <a class="contact__link" href="mailto:aliciaromeroflores90@gmail.com">aliciaromeroflores90@gmail.com</a>
@@ -480,8 +579,8 @@
 
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
-<script src="intro.js"></script>
+<script src="intro.js?v=71"></script>
 <script src="galaxy.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=71"></script>
 </body>
 </html>

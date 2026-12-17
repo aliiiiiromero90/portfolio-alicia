@@ -10,6 +10,177 @@
   /* -------------------------------------------------------
      1. Rotador de titular ("diseñadora gráfica" → ...)
      ------------------------------------------------------- */
+  /* Transición entre frases: "Cursor Scramble", la variación 01 de
+     "Text Character Animations" de Codrops. Un cursor de bloque escribe
+     la frase letra a letra, con unas cuantas letras al azar por delante
+     (como si fuera adivinando), y cada letra se ilumina poco a poco
+     según el cursor se aleja. Al acabar parpadea dos veces y se va. La
+     frase que sale la borra el mismo cursor, de derecha a izquierda.
+     La idea del cursor con letras al azar viene del panel de ayuda de
+     SQNCR, de halfof8 (seq.halfof8.com).
+
+     Adaptación del original:
+       Copyright (c) 2009 - 2026 Codrops (https://codrops.com)
+       Licencia MIT: se permite usar, copiar, modificar y distribuir
+       este software siempre que se incluya este aviso de copyright y
+       de permiso. Se entrega "tal cual", sin garantía de ningún tipo.
+     Cambios: sin SplitText (las letras se separan aquí), una sola
+     línea, cursor y letras al azar en el rosa de la frase, y borrado
+     de la frase que sale. */
+  function createScramble(items) {
+    var GLYPHS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>=+*'.split('');
+    function glyph() { return GLYPHS[Math.floor(Math.random() * GLYPHS.length)]; }
+
+    var S = {
+      letter: 0.045,  // s por letra al escribir
+      erase: 0.022,   // s por letra al borrar
+      shuffle: 0.05,  // s entre una tanda de letras al azar y la siguiente
+      guesses: 3,     // letras al azar por delante del cursor
+      fade: 4,        // letras que tarda una letra nueva en verse del todo
+      blink: 0.25,    // s apagado y encendido del cursor al despedirse
+      blinks: 2
+    };
+
+    // Cada frase, separada en letras, con su cursor. Las letras van
+    // ocultas a los lectores de pantalla, que leen la frase entera.
+    var lines = items.map(function (item) {
+      var text = item.textContent.trim();
+      item.textContent = '';
+      var sr = document.createElement('span');
+      sr.className = 'rotator__sr';
+      sr.textContent = text;
+      var word = document.createElement('span');
+      word.setAttribute('aria-hidden', 'true');
+      var chars = text.split('').map(function (ch) {
+        var c = document.createElement('span');
+        c.className = 'rotator__char';
+        c.textContent = ch;
+        word.appendChild(c);
+        return c;
+      });
+      var typer = document.createElement('span');
+      typer.className = 'rotator__typer';
+      typer.setAttribute('aria-hidden', 'true');
+      var guesses = document.createElement('span');
+      guesses.className = 'rotator__guesses';
+      var cursor = document.createElement('span');
+      cursor.className = 'rotator__cursor';
+      typer.appendChild(guesses);
+      typer.appendChild(cursor);
+      item.appendChild(sr);
+      item.appendChild(word);
+      item.appendChild(typer);
+      return { item: item, chars: chars, typer: typer, guesses: guesses, cursor: cursor,
+               stops: [], head: -1, glyphs: [], last: -1, tl: null };
+    });
+
+    // Dónde va el cursor antes de cada letra, y después de la última
+    function measure(L) {
+      var base = L.item.getBoundingClientRect();
+      L.stops = L.chars.map(function (c) {
+        var r = c.getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top };
+      });
+      var last = L.chars[L.chars.length - 1].getBoundingClientRect();
+      L.stops.push({ x: last.right - base.left, y: last.top - base.top });
+    }
+
+    function place(L) {
+      var stop = L.stops[Math.min(L.head, L.chars.length)] || { x: 0, y: 0 };
+      gsap.set(L.typer, { x: stop.x, y: stop.y });
+    }
+
+    // typing: las letras se iluminan detrás del cursor, con las letras
+    // al azar delante. Si no, borra: quedan solo las de antes del cursor.
+    function render(L, progress, typing) {
+      var total = L.chars.length;
+      var head = Math.max(0, Math.floor(progress));
+      var now = gsap.ticker.time;
+      var due = typing && now - L.last >= S.shuffle;
+      if (head === L.head && !due) return;
+      for (var i = 0; i < total; i++) {
+        L.chars[i].style.opacity = typing
+          ? Math.max(0, Math.min(1, (head - i) / S.fade))
+          : (i < head ? 1 : 0);
+      }
+      if (due) {
+        L.glyphs = [glyph(), glyph(), glyph()];
+        L.last = now;
+      }
+      L.guesses.textContent = typing
+        ? L.glyphs.slice(0, Math.min(S.guesses, Math.max(0, total - head))).join('')
+        : '';
+      L.head = head;
+      place(L);
+    }
+
+    function start(L) {
+      if (L.tl) L.tl.kill();
+      measure(L);
+      L.head = -1;
+      L.last = -1;
+      gsap.set(L.cursor, { opacity: 1 });
+      gsap.set(L.typer, { autoAlpha: 1 });
+      L.tl = gsap.timeline();
+      return L.tl;
+    }
+
+    function type(index, done) {
+      var L = lines[index];
+      var total = L.chars.length;
+      L.chars.forEach(function (c) { c.style.opacity = 0; });
+      L.item.classList.add('is-active');
+      var tl = start(L);
+      var p = { head: 0 };
+      render(L, 0, true);
+      tl.to(p, {
+        head: total + S.fade,
+        duration: (total + S.fade) * S.letter,
+        ease: 'none',
+        onUpdate: function () { render(L, p.head, true); },
+        onComplete: function () {
+          L.chars.forEach(function (c) { c.style.opacity = ''; });
+          L.guesses.textContent = '';
+          L.head = total;
+          place(L);
+          if (done) done();
+        }
+      }, 0);
+      // Al final de la frase el cursor parpadea y se va
+      var end = total * S.letter;
+      for (var i = 0; i < S.blinks; i++) {
+        tl.set(L.cursor, { opacity: 0 }, end + S.blink * (2 * i + 1))
+          .set(L.cursor, { opacity: 1 }, end + S.blink * (2 * i + 2));
+      }
+      tl.set(L.typer, { autoAlpha: 0 }, end + S.blink * (2 * S.blinks + 1));
+    }
+
+    // El cursor aparece al final, parpadea una vez y borra la frase
+    function erase(index, done) {
+      var L = lines[index];
+      var total = L.chars.length;
+      var tl = start(L);
+      var p = { head: total };
+      render(L, total, false);
+      tl.set(L.cursor, { opacity: 0 }, S.blink)
+        .set(L.cursor, { opacity: 1 }, S.blink * 2)
+        .to(p, {
+          head: 0,
+          duration: total * S.erase,
+          ease: 'none',
+          onUpdate: function () { render(L, p.head, false); },
+          onComplete: function () {
+            gsap.set(L.typer, { autoAlpha: 0 });
+            L.item.classList.remove('is-active');
+            L.chars.forEach(function (c) { c.style.opacity = ''; });
+            if (done) done();
+          }
+        }, S.blink * 2.4);
+    }
+
+    return { type: type, erase: erase };
+  }
+
   function initRotator() {
     var rotator = document.getElementById('rotator');
     if (!rotator) return;
@@ -18,21 +189,43 @@
     if (items.length < 2 || reduceMotion) return;
 
     var index = 0;
-    var DURATION = 2600;
+    var fx = window.gsap ? createScramble(items) : null;
 
-    setInterval(function () {
-      var current = items[index];
+    // Sin GSAP, el cambio sencillo de siempre (CSS)
+    if (!fx) {
+      setInterval(function () {
+        var current = items[index];
+        index = (index + 1) % items.length;
+        current.classList.remove('is-active');
+        current.classList.add('is-leaving');
+        items[index].classList.add('is-active');
+        setTimeout(function () { current.classList.remove('is-leaving'); }, 550);
+      }, 2600);
+      return;
+    }
+
+    rotator.classList.add('rotator--fx');
+
+    // Solo se anima con el inicio a la vista y la pestaña delante
+    var visible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+      }).observe(rotator);
+    }
+
+    var busy = false;
+    function swap() {
+      if (busy || !visible || document.hidden) return;
+      busy = true;
+      var current = index;
       index = (index + 1) % items.length;
-      var next = items[index];
+      fx.erase(current, function () {
+        fx.type(index, function () { busy = false; });
+      });
+    }
 
-      current.classList.remove('is-active');
-      current.classList.add('is-leaving');
-      next.classList.add('is-active');
-
-      setTimeout(function () {
-        current.classList.remove('is-leaving');
-      }, 550);
-    }, DURATION);
+    setInterval(swap, 4200);   // ms por frase: ~1,7 s de borrar y escribir, y el resto quieta
   }
 
   /* -------------------------------------------------------
@@ -250,6 +443,16 @@
     function update() {
       if (header) {
         header.classList.toggle('is-stuck', window.scrollY > 8);
+
+        /* Sobre las secciones blancas (Mis trabajos, Experiencia) el
+           velo oscuro del header se veía como una franja gris sucia.
+           Se mira qué sección hay justo debajo de la barra y, si es
+           clara, el header pasa a su versión clara (.on-light). */
+        var probeY = header.offsetHeight / 2;
+        var below = document.elementsFromPoint(window.innerWidth / 2, probeY)
+          .filter(function (el) { return !header.contains(el); })[0];
+        var section = below && below.closest('section, footer');
+        header.classList.toggle('on-light', !!(section && section.matches('.works, .exp')));
       }
 
       if (sections.length) {
@@ -892,10 +1095,564 @@
   }
 
   /* -------------------------------------------------------
+     Manifiesto del hero: texto grande que sube línea a línea
+     y se ondula con la velocidad del scroll
+
+     Inspirado en el demo de Codrops "Responsive and Accessible
+     WebGL Text" (Three.js + Troika). Aquí sin WebGL: el texto sigue
+     siendo HTML de verdad y la onda la hace un filtro SVG
+     (#fx-wave en index.html), así no hay librerías nuevas y no hay
+     que sincronizar un canvas con las secciones apiladas.
+
+       1. Cada párrafo se parte en líneas (según cómo caiga el texto
+          a ese ancho) y cada línea sube desde abajo al entrar en
+          pantalla, y vuelve a esconderse al salir, como en el demo.
+       2. La velocidad del scroll, suavizada (lerp 0.15, el mismo
+          factor del demo), mueve la intensidad de la onda y el leve
+          desdoble del canal rojo. Quieto = filtro quitado del todo,
+          para que el texto se vea nítido y no cueste nada.
+     ------------------------------------------------------- */
+  /* Qué textos se parten en líneas que suben al entrar: los párrafos
+     del hero y cualquier elemento con el atributo `data-split` (los
+     textos de "Mis trabajos"). */
+  var SPLIT_SELECTOR = '.manifesto__p, [data-split]';
+
+  function initManifesto() {
+    var paragraphs = Array.prototype.slice.call(document.querySelectorAll(SPLIT_SELECTOR));
+    if (!paragraphs.length || reduceMotion) return;
+
+    // Copia del HTML original de cada párrafo: al cambiar el ancho de
+    // la ventana se vuelve a partir desde aquí, no desde las líneas
+    var originals = paragraphs.map(function (p) { return p.innerHTML; });
+    var BREAK = {};   // marca de <br> dentro de la lista de palabras
+
+    /* Palabras sueltas. Cada palabra es una lista de trozos con su
+       marca de <strong>: así "UX/UI" en negrita + "," normal siguen
+       siendo UNA palabra ("UX/UI,") y no se cuela un espacio antes
+       de la coma. `state.glue` dice si el texto anterior terminó sin
+       espacio, es decir, si lo siguiente va pegado. */
+    function collectWords(node, strong, out, state) {
+      Array.prototype.forEach.call(node.childNodes, function (child) {
+        if (child.nodeType === 3) {
+          var text = child.textContent;
+          var tokens = text.split(/\s+/);
+          tokens.forEach(function (token, i) {
+            if (!token) return;
+            var part = { text: token, strong: strong };
+            if (i === 0 && state.glue && out.length) {
+              out[out.length - 1].push(part);
+            } else {
+              out.push([part]);
+            }
+          });
+          if (text.length) state.glue = !/\s$/.test(text);
+        } else if (child.tagName === 'BR') {
+          // Salto de línea forzado ("Solbyte<br>Desarrollo de…"): se
+          // guarda como marca y la línea se corta ahí
+          out.push(BREAK);
+          state.glue = false;
+        } else if (child.nodeType === 1) {
+          collectWords(child, strong || child.tagName === 'STRONG', out, state);
+        }
+      });
+      return out;
+    }
+
+    function makeWord(parts) {
+      var el = document.createElement('span');
+      el.className = 'm-word';
+      parts.forEach(function (part) {
+        if (part.strong) {
+          var b = document.createElement('strong');
+          b.textContent = part.text;
+          el.appendChild(b);
+        } else {
+          el.appendChild(document.createTextNode(part.text));
+        }
+      });
+      return el;
+    }
+
+    function split(p, html) {
+      p.innerHTML = html;
+      var words = collectWords(p, false, [], { glue: false });
+
+      // 1º pasada: palabras sueltas para medir en qué línea cae cada una
+      p.textContent = '';
+      var spans = words.map(function (word) {
+        if (word === BREAK) {
+          p.appendChild(document.createElement('br'));
+          return null;
+        }
+        var el = makeWord(word);
+        p.appendChild(el);
+        p.appendChild(document.createTextNode(' '));
+        return el;
+      });
+
+      var lines = [];
+      var lastTop = null;
+      var forceNew = false;
+      spans.forEach(function (el, i) {
+        if (!el) { forceNew = true; return; }
+        var top = el.offsetTop;
+        if (forceNew || lastTop === null || Math.abs(top - lastTop) > 4) {
+          lines.push([]);
+          lastTop = top;
+          forceNew = false;
+        }
+        lines[lines.length - 1].push(words[i]);
+      });
+
+      // 2ª pasada: cada línea en su máscara (.m-line) con el
+      // contenido que sube (.m-line__in)
+      p.textContent = '';
+      lines.forEach(function (lineWords, i) {
+        var line = document.createElement('span');
+        line.className = 'm-line';
+        var inner = document.createElement('span');
+        inner.className = 'm-line__in';
+        inner.style.setProperty('--i', i);
+        lineWords.forEach(function (word, j) {
+          if (j) inner.appendChild(document.createTextNode(' '));
+          inner.appendChild(makeWord(word));
+        });
+        line.appendChild(inner);
+        p.appendChild(line);
+      });
+      p.classList.add('is-split');
+    }
+
+    function splitAll() {
+      paragraphs.forEach(function (p, i) { split(p, originals[i]); });
+    }
+
+    // --- Aparición al entrar / salir de pantalla ---
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('is-in', entry.isIntersecting);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+
+    var lastWidth = window.innerWidth;
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      // Solo si cambia el ancho: en móvil la barra del navegador
+      // cambia el alto al hacer scroll y no hay que repartir nada
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(splitAll, 200);
+    });
+
+    // Partir cuando la fuente display ya está cargada: con la de
+    // reserva los cortes de línea serían otros
+    var fontsReady = document.fonts && document.fonts.ready
+      ? document.fonts.ready
+      : Promise.resolve();
+    fontsReady.then(function () {
+      splitAll();
+      paragraphs.forEach(function (p) { observer.observe(p); });
+    });
+
+    // --- Onda según la velocidad del scroll ---
+    var wave = document.getElementById('fx-wave');
+    if (!wave) return;
+
+    // Cada párrafo lleva su propio filtro (clon de la plantilla del
+    // HTML): así el mapa de la onda se coloca respecto a ese párrafo y
+    // solo se filtra lo que está en pantalla, que pesa mucho menos que
+    // filtrar el bloque entero.
+    var PAD = 140;   // margen del filtro: hasta dónde puede salirse la onda
+    /* Dos plantillas de filtro, según el atributo del bloque:
+         data-distort        → #fx-wave: texto claro sobre fondo oscuro
+                               (el hero). La copia roja sale del canal
+                               rojo del propio texto, como en el demo.
+         data-distort="ink"  → #fx-wave-ink: texto oscuro sobre fondo
+                               claro ("Mis trabajos"). Un texto oscuro
+                               casi no tiene rojo, así que ahí la copia
+                               roja se pinta tal cual debajo. */
+    var inkWave = document.getElementById('fx-wave-ink');
+    var targets = [];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-distort]'), function (host) {
+      var template = host.getAttribute('data-distort') === 'ink' && inkWave ? inkWave : wave;
+      var inner = host.querySelectorAll(SPLIT_SELECTOR);
+      var list = inner.length ? Array.prototype.slice.call(inner) : [host];
+      list.forEach(function (el) {
+        var f = template.cloneNode(true);
+        f.id = 'fx-wave-' + targets.length;
+        wave.parentNode.appendChild(f);
+        targets.push({
+          el: el,
+          filter: f,
+          url: 'url(#' + f.id + ')',
+          map: f.querySelector('.fx-wave-map'),
+          displace: f.querySelector('feDisplacementMap'),
+          red: f.querySelector('.fx-wave-red'),
+          on: false,
+          // Titulares de "Formación": mientras pasan en horizontal solo
+          // llevan el desdoble de color, sin onda (ahí ya hay mucho
+          // movimiento y mareaba). En el cierre ("Hay más ahí fuera"
+          // encogiendo, .roto__mark.is-final) vuelven a llevar la onda.
+          mark: el.classList.contains('roto__title') ? el.closest('.roto__mark') : null
+        });
+      });
+    });
+    if (!targets.length) return;
+
+    /* --- El mapa de la onda ---
+       Traducción directa del shader del demo, donde uv va de 0 a 1 en
+       toda la pantalla:
+         uv.x += sin(uv.y * 4      + t)       * amplitud
+         uv.y += sin(uv.x * 4 * 5  + t * 0.8) * amplitud
+       En píxeles, cada seno se repite cada 2π/frecuencia de pantalla:
+         rojo  (empuja en x) → periodo vertical   = alto  · 2π / 4
+         verde (empuja en y) → periodo horizontal = ancho · 2π / 20
+       La amplitud del demo es la misma fracción de pantalla en los
+       dos ejes; feDisplacementMap usa una sola `scale`, así que el
+       verde se dibuja con menos contraste (alto/ancho) para que el
+       empuje vertical salga proporcional al alto, como en el shader.
+
+       El mapa mide lo que el párrafo más grande + un periodo entero de
+       cada onda: así, desplazándolo menos de un periodo, siempre cubre
+       el párrafo entero en cualquier posición de la onda. Se dibuja a
+       1/4 de resolución (son ondas suaves) y el filtro lo estira. */
+    var periodX = 1, periodY = 1, mapW = 1, mapH = 1;
+    var MAP_RES = 4;
+
+    function buildMap() {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      periodY = h * Math.PI * 2 / 4;
+      // Mínimo de 360 px: en móvil la pantalla es tan estrecha que las
+      // ondas salían muy juntas y cada letra iba a su aire
+      periodX = Math.max(360, w * Math.PI * 2 / 20);
+      var ratio = Math.min(1, h / w);
+
+      var maxW = 0, maxH = 0;
+      targets.forEach(function (t) {
+        // En las fotos no hay "tamaño de letra": el desdoble rojo va en
+        // proporción a su alto (máx. ~3% de la foto, como un leve
+        // desfase de color, no una copia roja entera)
+        t.fs = t.el.tagName === 'IMG'
+          ? t.el.offsetHeight * 0.3
+          : parseFloat(getComputedStyle(t.el).fontSize) || 16;
+        /* Onda máxima de cada elemento (en unidades de `scale` del
+           filtro; el desplazamiento real es la mitad). Va en proporción
+           a su letra, no a la pantalla: con una sola onda para todo, un
+           texto de 36 px se movía más que su propia altura y mareaba.
+           40% del cuerpo, entre 8 y 24 (los titulares enormes de
+           "Formación" no pasan de 24); las fotos, 28. */
+        t.maxDisp = t.el.tagName === 'IMG'
+          ? 28
+          : Math.min(24, Math.max(8, t.fs * 0.4));
+        maxW = Math.max(maxW, t.el.offsetWidth);
+        maxH = Math.max(maxH, t.el.offsetHeight);
+      });
+      mapW = Math.ceil(maxW + PAD * 2 + periodX);
+      mapH = Math.ceil(maxH + PAD * 2 + periodY);
+
+      var cw = Math.ceil(mapW / MAP_RES);
+      var ch = Math.ceil(mapH / MAP_RES);
+      var canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext('2d');
+      var img = ctx.createImageData(cw, ch);
+      var data = img.data;
+
+      var greens = new Array(cw);
+      for (var x = 0; x < cw; x++) {
+        greens[x] = Math.round(127.5 + 127.5 * ratio * Math.sin(x * MAP_RES / periodX * Math.PI * 2));
+      }
+      for (var y = 0; y < ch; y++) {
+        var red = Math.round(127.5 + 127.5 * Math.sin(y * MAP_RES / periodY * Math.PI * 2));
+        for (var x2 = 0; x2 < cw; x2++) {
+          var i = (y * cw + x2) * 4;
+          data[i] = red;
+          data[i + 1] = greens[x2];
+          data[i + 2] = 128;
+          data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      var url = canvas.toDataURL('image/png');
+      targets.forEach(function (t) {
+        t.map.setAttribute('href', url);
+        t.map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url); // Safari antiguo
+        t.map.setAttribute('width', mapW);
+        t.map.setAttribute('height', mapH);
+      });
+    }
+
+    // Tras el reparto en líneas (cambia la altura de los párrafos)
+    fontsReady.then(buildMap);
+    var mapTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(mapTimer);
+      mapTimer = setTimeout(buildMap, 260);   // después del re-split (200 ms)
+    });
+
+    function mod(n, m) { return ((n % m) + m) % m; }
+
+    /* --- Velocidad con inercia ---
+       El demo usa Lenis (scroll suave de 2 s): la página sigue
+       deslizándose un rato después de soltar la rueda y la onda dura
+       todo ese rato. Aquí el scroll es el nativo del navegador (Lenis
+       chocaría con la intro y con las secciones apiladas), así que la
+       inercia se le da solo a la onda: cada salto de scroll se suma a
+       un depósito que se vacía poco a poco (~1 s). */
+    var lastY = window.scrollY;
+    var pool = 0;          // scroll acumulado, se vacía con el tiempo
+    var velocity = 0;      // lo que lee la onda, como la de Lenis
+    var running = false;
+    var start = performance.now();
+
+    function setOn(t, on) {
+      if (t.on === on) return;
+      t.on = on;
+      t.el.style.filter = on ? t.url : '';
+    }
+
+    function tick(now) {
+      var y = window.scrollY;
+      var raw = y - lastY;
+      lastY = y;
+
+      pool = pool * 0.94 + raw;
+      var target = Math.max(-90, Math.min(90, pool * 0.08));
+      velocity += (target - velocity) * 0.15;   // el lerp del demo
+
+      var time = (now - start) / 1000;
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      var active = Math.abs(velocity) > 0.4;
+
+      // Amplitud de la onda: mismo factor que el shader (0.0009 de
+      // pantalla por unidad de velocidad)
+      /* Intensidad contra el mareo: antes la onda crecía con la
+         velocidad sin límite (hasta ~230 px con scroll rápido). Con
+         tanh sube igual que antes al empezar a hacer scroll y se
+         aplana enseguida: por rápido que vayas, cada elemento no pasa
+         de su t.maxDisp (ver buildMap). */
+      var amount = Math.tanh(velocity / 10);   // -1…1, se aplana rápido
+      // Desdoble del rojo: en el shader es una fracción de la PANTALLA,
+      // pensada para su titular gigante; con letra más pequeña la copia
+      // roja se salía entera de la letra y lo teñía todo. Aquí va en
+      // proporción al tamaño de la letra (máx. 6% del cuerpo), así
+      // siempre se ve como el relieve rojo del demo.
+      var redK = amount * 0.06;   // copia roja: como mucho el 6% de la letra
+      // La onda corre con el tiempo: +t en el rojo, +0.8·t en el verde
+      var phaseY = time * periodY / (Math.PI * 2);
+      var phaseX = time * 0.8 * periodX / (Math.PI * 2);
+
+      targets.forEach(function (t) {
+        var r = t.el.getBoundingClientRect();
+        // También en horizontal: los titulares de "Formación" pasan de
+        // lado a lado y los que están fuera no necesitan filtro
+        var visible = active && r.bottom > -PAD && r.top < h + PAD &&
+          r.right > -PAD && r.left < window.innerWidth + PAD;
+        if (visible) {
+          var f = t.filter;
+          f.setAttribute('x', -PAD);
+          f.setAttribute('y', -PAD);
+          // Medidas propias del elemento, no las de pantalla: las fotos
+          // de "Formación" van giradas en 3D y su caja en pantalla no
+          // coincide con la suya
+          f.setAttribute('width', (t.el.offsetWidth || r.width) + PAD * 2);
+          f.setAttribute('height', (t.el.offsetHeight || r.height) + PAD * 2);
+          // Ancla el mapa a la pantalla: el punto (x, y) del párrafo
+          // lee la onda en su posición real en pantalla + la fase
+          t.map.setAttribute('x', (-PAD - mod(r.left - PAD + phaseX, periodX)).toFixed(1));
+          t.map.setAttribute('y', (-PAD - mod(r.top - PAD + phaseY, periodY)).toFixed(1));
+          var waveOff = t.mark && !t.mark.classList.contains('is-final');
+          t.displace.setAttribute('scale', waveOff ? '0' : (amount * t.maxDisp).toFixed(2));
+          t.red.setAttribute('dy', (redK * t.fs).toFixed(2));
+        }
+        setOn(t, visible);
+      });
+
+      if (Math.abs(velocity) > 0.05 || Math.abs(pool) > 0.5 || raw !== 0) {
+        requestAnimationFrame(tick);
+      } else {
+        pool = 0;
+        velocity = 0;
+        targets.forEach(function (t) { setOn(t, false); });
+        running = false;
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (running) return;
+      running = true;
+      // lastY NO se reinicia aquí: guarda dónde se quedó el scroll la
+      // última vez, así el primer fotograma ya mide el salto real
+      requestAnimationFrame(tick);
+    }, { passive: true });
+  }
+
+  /* -------------------------------------------------------
      Init
      ------------------------------------------------------- */
+  /* -------------------------------------------------------
+     Botones magnéticos
+     El efecto del CodePen de GreenSock "Overwrite / Dynamic Tweens"
+     (variante "dynamic", overwrite: true, sin wiggle), en TODOS los
+     botones de la web:
+       - Cada botón tiene una zona invisible alrededor (ZONE px). Dentro,
+         el botón se va hacia el cursor el 40% de la distancia y su
+         contenido un 24% más (efecto de profundidad), 0.4 s power2.out.
+       - Al salir de la zona vuelve a su sitio con rebote elástico,
+         0.7 s elastic.out(1, 0.4).
+     En el CodePen cada botón va dentro de un div-zona; aquí la zona se
+     calcula a partir del propio botón, así que no hay que tocar el HTML
+     de ninguna página. El movimiento va en la propiedad CSS `translate`
+     (vía --mag-x/--mag-y), no en `transform`: varios botones ya usan
+     transform para lo suyo (el giro de la estrella, la entrada de la
+     flecha de subir) y así no se pisan.
+     Solo con ratón (no en pantallas táctiles) y sin movimiento reducido.
+     ------------------------------------------------------- */
+  function initMagnetic() {
+    if (!window.gsap) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var SELECTOR = '.replay-chip, .to-top, .styleguide__btn, .nav__link';
+    var ZONE = 44;              // px de zona alrededor del botón
+    var STRENGTH = 0.4;         // los mismos que el CodePen
+    var LABEL_STRENGTH = 0.24;
+
+    var items = Array.prototype.map.call(document.querySelectorAll(SELECTOR), function (btn) {
+      // El contenido va en su propia capa, como el .label del CodePen,
+      // para que pueda moverse un poco más que el botón
+      var label = document.createElement('span');
+      label.className = 'mag-label';
+      while (btn.firstChild) label.appendChild(btn.firstChild);
+      btn.appendChild(label);
+      btn.classList.add('is-magnetic');
+
+      var item = { btn: btn, pos: { x: 0, y: 0 }, lab: { x: 0, y: 0 }, active: false };
+      item.applyPos = function () {
+        btn.style.setProperty('--mag-x', item.pos.x.toFixed(2) + 'px');
+        btn.style.setProperty('--mag-y', item.pos.y.toFixed(2) + 'px');
+      };
+      item.applyLab = function () {
+        btn.style.setProperty('--mag-lx', item.lab.x.toFixed(2) + 'px');
+        btn.style.setProperty('--mag-ly', item.lab.y.toFixed(2) + 'px');
+      };
+      return item;
+    });
+    if (!items.length) return;
+
+    function pull(item, dx, dy) {
+      item.active = true;
+      gsap.to(item.pos, { x: dx * STRENGTH, y: dy * STRENGTH, duration: 0.4,
+        ease: 'power2.out', overwrite: true, onUpdate: item.applyPos });
+      gsap.to(item.lab, { x: dx * LABEL_STRENGTH, y: dy * LABEL_STRENGTH, duration: 0.4,
+        ease: 'power2.out', overwrite: true, onUpdate: item.applyLab });
+    }
+
+    function release(item) {
+      item.active = false;
+      gsap.to(item.pos, { x: 0, y: 0, duration: 0.7,
+        ease: 'elastic.out(1, 0.4)', overwrite: true, onUpdate: item.applyPos });
+      gsap.to(item.lab, { x: 0, y: 0, duration: 0.7,
+        ease: 'elastic.out(1, 0.4)', overwrite: true, onUpdate: item.applyLab });
+    }
+
+    var px = null, py = null, queued = false;
+
+    function update() {
+      queued = false;
+      var best = null, bestDist = Infinity;
+
+      items.forEach(function (item) {
+        item.hit = false;
+        if (px === null) return;
+        var r = item.btn.getBoundingClientRect();
+        if (!r.width || !r.height) return;          // oculto (hidden, display:none)
+        // Centro SIN el desplazamiento magnético: getBoundingClientRect
+        // ya lo incluye, y si no se resta la zona se iría con el botón
+        var cx = r.left + r.width / 2 - item.pos.x;
+        var cy = r.top + r.height / 2 - item.pos.y;
+        var dx = px - cx, dy = py - cy;
+        if (Math.abs(dx) <= r.width / 2 + ZONE && Math.abs(dy) <= r.height / 2 + ZONE) {
+          var d = dx * dx + dy * dy;
+          // Zonas que se solapan (Inicio / Contacto): gana la más cercana
+          if (d < bestDist) { bestDist = d; best = item; item.dx = dx; item.dy = dy; }
+        }
+      });
+
+      items.forEach(function (item) {
+        if (item === best) pull(item, item.dx, item.dy);
+        else if (item.active) release(item);
+      });
+    }
+
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      px = e.clientX;
+      py = e.clientY;
+      schedule();
+    }, { passive: true });
+
+    // Al hacer scroll los botones se mueven bajo un ratón quieto
+    window.addEventListener('scroll', function () { if (px !== null) schedule(); }, { passive: true });
+
+    // El ratón sale de la ventana: todos vuelven a su sitio
+    document.documentElement.addEventListener('mouseleave', function () {
+      px = py = null;
+      schedule();
+    });
+  }
+
+  /* Desplegable "mis trabajos" del menú. Con ratón se abre solo al pasar
+     por encima (CSS); este código lo abre y cierra al pulsar (móvil y
+     teclado) y lo cierra con Escape o al pulsar fuera. */
+  function initNavDrop() {
+    var drops = Array.prototype.slice.call(document.querySelectorAll('.nav__drop'));
+    if (!drops.length) return;
+
+    function set(drop, open) {
+      drop.classList.toggle('is-open', open);
+      drop.querySelector('.nav__drop-btn').setAttribute('aria-expanded', String(open));
+    }
+
+    drops.forEach(function (drop) {
+      drop.querySelector('.nav__drop-btn').addEventListener('click', function () {
+        set(drop, !drop.classList.contains('is-open'));
+      });
+      drop.querySelectorAll('.nav__menu-link').forEach(function (link) {
+        link.addEventListener('click', function () { set(drop, false); });
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      drops.forEach(function (drop) { if (!drop.contains(e.target)) set(drop, false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      drops.forEach(function (drop) {
+        if (drop.classList.contains('is-open')) {
+          set(drop, false);
+          drop.querySelector('.nav__drop-btn').focus();
+        }
+      });
+    });
+  }
+
   function init() {
+    initNavDrop();
+    initMagnetic();
     initRotator();
+    initManifesto();
     initAvatar();
     initWorksReveal();
     initExperienceLogos();

@@ -7,10 +7,37 @@
 <meta name="description" content="Sistema de diseño del portfolio de Alicia Romero Flores: color, tipografía, botones y componentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5,300;62.5,800;75,400;75,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=71">
 </head>
 <body>
+
+<svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="fx-wave" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feColorMatrix in="shifted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+    <feColorMatrix in="warped" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="greenBlue"/>
+    <feComposite in="red" in2="greenBlue" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="sum"/>
+    <feComposite in="sum" in2="red" operator="in"/>
+  </filter>
+  <!-- Variante para texto OSCURO sobre fondo claro ("Mis trabajos"):
+       el texto casi no tiene canal rojo, así que la copia roja que baja
+       con la velocidad se pinta directamente (feFlood) con la forma del
+       texto desplazado, y el texto ondulado va encima. -->
+  <filter id="fx-wave-ink" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage class="fx-wave-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feOffset class="fx-wave-red" in="warped" dx="0" dy="0" result="shifted"/>
+    <feFlood flood-color="#fd0000" result="redFill"/>
+    <feComposite in="redFill" in2="shifted" operator="in" result="ghost"/>
+    <feMerge>
+      <feMergeNode in="ghost"/>
+      <feMergeNode in="warped"/>
+    </feMerge>
+  </filter>
+</svg>
 
 <a class="skip-link" href="#main">Saltar al contenido</a>
 
@@ -31,9 +58,23 @@
 
     <nav class="nav" aria-label="Navegación principal">
       <a href="index.html#home" class="nav__link">Inicio</a>
+      <div class="nav__drop">
+        <button type="button" class="nav__link nav__drop-btn" aria-expanded="false" aria-controls="nav-proyectos">Mis&nbsp;trabajos <span class="nav__caret" aria-hidden="true">▾</span></button>
+        <ul class="nav__menu" id="nav-proyectos">
+          <li><a class="nav__menu-link" href="webs.html">UX/UI web</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Fotomontaje</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Proyectos</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Redes sociales</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/222055449/Diseno-Imagen-Corporativa-Logotipos" target="_blank" rel="noopener noreferrer">Imagen corporativa</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Papelería</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/99580355/Proyecto-Booh-Food" target="_blank" rel="noopener noreferrer">Packaging</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/alicia_romc0b9" target="_blank" rel="noopener noreferrer">Vinilos y gran formato</a></li>
+          <li><a class="nav__menu-link" href="https://www.behance.net/gallery/96336781/ILUSTRACIONES-ANIMADAS-(GIFS)" target="_blank" rel="noopener noreferrer">Gifs y animaciones</a></li>
+        </ul>
+      </div>
       <a href="contacto.html" class="nav__link">Contacto</a>
-      <a class="replay-chip nav__replay" href="index.html">
-        <span aria-hidden="true">↺</span> Ver intro
+      <a class="replay-chip nav__replay" aria-label="Ver intro" href="index.html">
+        <span aria-hidden="true">↺</span> <span class="nav__replay-text">Ver intro</span>
       </a>
     </nav>
 
@@ -45,14 +86,16 @@
     <div class="wrap">
 
       <header class="sg__head">
-        <p class="sg__eyebrow">Sistema de diseño</p>
+        <p class="sg__eyebrow">sistema de diseño</p>
         <h1 class="sg__title">Estilos</h1>
-        <p class="sg__intro">Los tokens, la tipografía y los componentes con los que está construido este portfolio. Todo lo que se ve aquí sale de las mismas variables CSS que usa el resto del sitio, así que esta página se actualiza sola.</p>
+        <div class="manifesto" data-distort>
+          <p class="manifesto__p">Los colores, las fuentes y los componentes de este portfolio. Sale de las mismas variables que el resto de la web, así que se actualiza sola.</p>
+        </div>
       </header>
 
       <!-- ---------- COLOR ---------- -->
       <section class="sg__block">
-        <h2 class="sg__h2">Color</h2>
+        <h2 class="sg__h2" data-split data-distort>Color</h2>
         <p class="sg__note">Nombres del design system original. El rosa neón es una variante más clara y saturada del rosa quasar, añadida porque sobre fondo negro el tono base se apagaba.</p>
 
         <ul class="sg__swatches">
@@ -97,15 +140,23 @@
 
       <!-- ---------- TIPOGRAFÍA ---------- -->
       <section class="sg__block">
-        <h2 class="sg__h2">Tipografía</h2>
-        <p class="sg__note">Dos familias. Archivo ExtraCondensed para titulares, por su verticalidad; Poppins para todo lo que se lee seguido.</p>
+        <h2 class="sg__h2" data-split data-distort>Tipografía</h2>
+        <p class="sg__note">Tres familias. Humane para titulares, menú y botones, por su verticalidad; Archivo condensada y en minúscula para los textos descriptivos, que con Humane quedaban demasiado pegados; Poppins para textos de apoyo.</p>
 
         <div class="sg__type">
-          <span class="sg__label">Display · Archivo ExtraCondensed 800</span>
+          <span class="sg__label">Titulares · Humane Bold, mayúscula</span>
           <p class="sg__specimen">Mis trabajos</p>
         </div>
         <div class="sg__type">
-          <span class="sg__label">Cuerpo · Poppins 400</span>
+          <span class="sg__label">Menú y botones · Humane Regular, minúscula</span>
+          <p class="sg__specimen sg__specimen--ui">inicio · mis trabajos · contacto</p>
+        </div>
+        <div class="sg__type">
+          <span class="sg__label">Textos descriptivos · Archivo condensada (75%), minúscula</span>
+          <p class="sg__specimen sg__specimen--text">diseño gráfico y ux/ui</p>
+        </div>
+        <div class="sg__type">
+          <span class="sg__label">Apoyo · Poppins 400</span>
           <p class="sg__specimen sg__specimen--body">Diseño gráfico y UX/UI</p>
         </div>
 
@@ -118,8 +169,8 @@
             <tr><td><code>--fs-display</code></td><td>Titulares de sección</td><td><span data-size="--fs-display">–</span></td></tr>
             <tr><td><code>--fs-h2</code></td><td>Segundo nivel</td><td><span data-size="--fs-h2">–</span></td></tr>
             <tr><td><code>--fs-h3</code></td><td>Tercer nivel</td><td><span data-size="--fs-h3">–</span></td></tr>
-            <tr><td><code>--desc-size</code></td><td>Prosa principal</td><td><span data-size="--desc-size">–</span></td></tr>
-            <tr><td><code>--desc-size-sm</code></td><td>Prosa en ficha estrecha</td><td><span data-size="--desc-size-sm">–</span></td></tr>
+            <tr><td><code>--text-desc</code></td><td>Textos descriptivos</td><td><span data-size="--text-desc">–</span></td></tr>
+            <tr><td><code>--text-desc-sm</code></td><td>Descriptivos en ficha estrecha</td><td><span data-size="--text-desc-sm">–</span></td></tr>
             <tr><td><code>--fs-small</code></td><td>Apoyo y fechas</td><td><span data-size="--fs-small">–</span></td></tr>
           </tbody>
         </table>
@@ -127,25 +178,25 @@
 
       <!-- ---------- TEXTOS DESCRIPTIVOS ---------- -->
       <section class="sg__block">
-        <h2 class="sg__h2">Textos descriptivos</h2>
-        <p class="sg__note">Un solo ritmo de lectura para toda la prosa del sitio: interlineado 1,55 y el cuerpo atenuado frente al titular, porque la jerarquía la marcan el color y el peso, no solo el tamaño.</p>
+        <h2 class="sg__h2" data-split data-distort>Textos descriptivos</h2>
+        <p class="sg__note">Archivo condensada en minúscula, interlineado 1,38. El texto va algo atenuado frente al titular: la jerarquía la marcan el tamaño y el color.</p>
 
-        <div class="sg__demo sg__demo--dark">
-          <p class="sg__desc-dark">Sobre fondo oscuro, el texto va en blanco al 74%. Los <strong>términos remarcados</strong> suben a blanco pleno y hacen de balizas de lectura dentro del párrafo.</p>
-        </div>
         <div class="sg__demo">
-          <p class="sg__desc-light">Sobre fondo claro, el mismo texto va en negro al 68%. Mismo tamaño, mismo interlineado y misma separación entre párrafos que en oscuro.</p>
+          <p class="sg__desc-light">Sobre fondo claro, como en mis trabajos y experiencia, el texto va en negro al 82%. Los <strong>términos remarcados</strong> suben a negro pleno.</p>
+        </div>
+        <div class="sg__demo sg__demo--dark">
+          <p class="sg__desc-dark">Sobre fondo oscuro, el mismo texto va en blanco atenuado. Mismo tamaño e interlineado que en claro.</p>
         </div>
       </section>
 
       <!-- ---------- BOTONES ---------- -->
       <section class="sg__block">
-        <h2 class="sg__h2">Botones</h2>
-        <p class="sg__note">Una sola pastilla para todo el sitio, en dos variantes. Pasa el ratón por encima para ver los estados.</p>
+        <h2 class="sg__h2" data-split data-distort>Botones</h2>
+        <p class="sg__note">Una sola pastilla para todo el sitio, en dos variantes, en Humane minúscula. Son magnéticos: al acercar el ratón el botón se desplaza hacia él. Pruébalo.</p>
 
         <div class="sg__row">
-          <span class="replay-chip">↺ Ver intro</span>
-          <span class="replay-chip replay-chip--cta">¿Hablamos?</span>
+          <span class="replay-chip"><span aria-hidden="true">↺</span> ver intro</span>
+          <span class="replay-chip replay-chip--cta">¿hablamos?</span>
         </div>
         <ul class="sg__list">
           <li><code>.replay-chip</code> — base. Fondo translúcido oscuro con desenfoque, borde claro. Al pasar el ratón se rellena de rosa neón.</li>
@@ -155,16 +206,17 @@
 
       <!-- ---------- FORMAS Y MOVIMIENTO ---------- -->
       <section class="sg__block">
-        <h2 class="sg__h2">Formas y movimiento</h2>
+        <h2 class="sg__h2" data-split data-distort>Formas y movimiento</h2>
         <ul class="sg__list">
           <li><b>Radios.</b> Botones en pastilla completa (<code>999px</code>); las imágenes de trabajos van a esquina recta, sin radio.</li>
+          <li><b>Efecto de texto.</b> En el inicio y en los titulares, las líneas suben al aparecer y se ondulan un poco al hacer scroll, con un eco de color rojo. Está limitado para que no maree.</li>
           <li><b>Curva de animación.</b> <code>cubic-bezier(.16, 1, .3, 1)</code> en todo el sitio: arranca rápido y frena al final.</li>
           <li><b>Movimiento reducido.</b> Con <code>prefers-reduced-motion</code> se desactivan la intro, la galaxia, el rebote de la bola y los recorridos de scroll. El contenido queda íntegro y navegable.</li>
         </ul>
       </section>
 
       <a class="replay-chip sg__back" href="index.html#home">
-        <span aria-hidden="true">←</span> Volver al portfolio
+        <span aria-hidden="true">←</span> volver al portfolio
       </a>
 
     </div>
@@ -183,7 +235,8 @@
   </svg>
 </button>
 
-<script src="script.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="script.js?v=71"></script>
 <script>
   /* Los tamaños de la tabla se leen del CSS en vivo, no se escriben a
      mano: si un token cambia, esta página lo refleja sin tocarla. */
