@@ -729,8 +729,16 @@
       // 2.5 = a medio camino entre la tercera y la cuarta.
       var centers = [];
 
+      /* Primero se leen TODAS las posiciones y después se escriben los
+         giros. Antes se leía una, se giraba, se leía la siguiente...: cada
+         lectura después de una escritura obliga al navegador a recalcular
+         la página entera, cinco veces por fotograma. En el móvil eso no
+         daba tiempo y el scroll iba a saltos. */
+      var rects = config.map(function (entry) { return entry.el.getBoundingClientRect(); });
+      var runway = finale ? finale.offsetHeight : 0;
+
       config.forEach(function (entry, i) {
-        var rect = entry.el.getBoundingClientRect();
+        var rect = rects[i];
         centers[i] = rect.top + rect.height / 2 - viewportCenter;
 
         // Fuera de pantalla con margen: no gastamos cálculo
@@ -761,7 +769,6 @@
       // Progreso del cierre: 0 cuando la última pieza queda centrada,
       // 1 al final del tramo extra. centers[last] ya es la distancia
       // al centro de pantalla, y se vuelve negativa al pasar de largo.
-      var runway = finale ? finale.offsetHeight : 0;
       var closing = runway ? clamp(-centers[last] / runway, 0, 1) : 0;
 
       // Durante el cierre el titular se queda quieto en el último
@@ -1532,8 +1539,11 @@
       var phaseY = time * periodY / (Math.PI * 2);
       var phaseX = time * 0.8 * periodX / (Math.PI * 2);
 
-      targets.forEach(function (t) {
-        var r = t.el.getBoundingClientRect();
+      // Lecturas primero, escrituras después (ver la galería de Formación)
+      var rects = targets.map(function (t) { return t.el.getBoundingClientRect(); });
+      var sizes = targets.map(function (t) { return [t.el.offsetWidth, t.el.offsetHeight]; });
+      targets.forEach(function (t, ti) {
+        var r = rects[ti];
         // También en horizontal: los titulares de "Formación" pasan de
         // lado a lado y los que están fuera no necesitan filtro
         var visible = active && r.bottom > -PAD && r.top < h + PAD &&
@@ -1545,8 +1555,8 @@
           // Medidas propias del elemento, no las de pantalla: las fotos
           // de "Formación" van giradas en 3D y su caja en pantalla no
           // coincide con la suya
-          f.setAttribute('width', (t.el.offsetWidth || r.width) + PAD * 2);
-          f.setAttribute('height', (t.el.offsetHeight || r.height) + PAD * 2);
+          f.setAttribute('width', (sizes[ti][0] || r.width) + PAD * 2);
+          f.setAttribute('height', (sizes[ti][1] || r.height) + PAD * 2);
           // Ancla el mapa a la pantalla: el punto (x, y) del párrafo
           // lee la onda en su posición real en pantalla + la fase
           t.map.setAttribute('x', (-PAD - mod(r.left - PAD + phaseX, periodX)).toFixed(1));

@@ -1498,6 +1498,18 @@ body.intro-locked{
    las piezas, pero sobre la galaxia lo invierte y lo deja deslavado,
    y justo ahí es cuando tiene que rematar la sección. */
 .roto__mark.is-final{ mix-blend-mode: normal; }
+/* En pantallas táctiles, sin `difference`: mezclar una línea de texto
+   gigante con las fotos que giran en 3D obliga a recomponer toda la
+   pantalla en cada fotograma, y el móvil no llega. En blanco se lee
+   igual de bien sobre el negro de la sección. */
+@media (pointer: coarse){
+  .roto__mark{ mix-blend-mode: normal; }
+  /* Halo oscuro para que se lea sobre las fotos claras. Se pinta una
+     sola vez: al moverse la línea no se vuelve a dibujar */
+  .roto__mark-track{
+    text-shadow: 0 0 .12em rgba(0, 0, 0, .75), 0 0 .4em rgba(0, 0, 0, .45);
+  }
+}
 .roto__mark.is-final .roto__mark-track{
   color: var(--luz-de-errigal-100);
   transition: color .45s var(--ease);
